@@ -1,9 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { CalendarDays, MapPin, Phone, Clock, MessageCircle, ArrowUpRight } from "lucide-react";
-import { PublicLayout, PageIntro, LoadError, Missing } from "@/components/fonovox/layout";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Clock,
+  Instagram,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
+import { LoadError, Missing, PageIntro, PublicLayout } from "@/components/fonovox/layout";
 import { demoQuery } from "@/lib/demo-query";
 import { meta } from "@/lib/demo";
+
 export const Route = createFileRoute("/contato")({
   loader: ({ context }) => context.queryClient.ensureQueryData(demoQuery()),
   component: Contact,
@@ -12,93 +21,130 @@ export const Route = createFileRoute("/contato")({
   head: () =>
     meta(
       "Contato",
-      "O primeiro passo começa com uma conversa. Entre em contato com a Fonovox.",
+      "Fale com a Fonovox e conheça nossos canais oficiais de atendimento e agendamento.",
       "/contato",
     ),
 });
+
 function Contact() {
   const { data } = useSuspenseQuery(demoQuery());
   const s = data.settings;
+  const hasDirectChannels = Boolean(s.whatsapp || s.phone || s.address || s.hours || s.instagram);
+
   return (
     <PublicLayout>
       <PageIntro
-        eyebrow="ESTAMOS AQUI PARA OUVIR VOCÊ"
+        eyebrow="CONTATO"
         title="Vamos conversar?"
-        description="O primeiro passo para um cuidado acolhedor é uma conexão humana."
+        description="Estamos disponíveis para ouvir você e orientar o melhor caminho para o seu atendimento na Fonovox."
       />
-      <div className="section-width two-column page-body">
-        <div>
-          <div className="info-card">
-            <MessageCircle />
-            <h3>WhatsApp</h3>
-            <p>
-              {s.whatsapp
-                ? "Converse com a Fonovox."
-                : "Número oficial a configurar. Nenhum contato foi inventado."}
-            </p>
+
+      <div className="section-width page-body">
+        {hasDirectChannels && (
+          <div className="contact-grid">
             {s.whatsapp && (
-              <a
-                href={`https://wa.me/${s.whatsapp}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-link"
-              >
-                Abrir conversa <ArrowUpRight size={17} />
-              </a>
+              <div className="info-card">
+                <MessageCircle size={24} />
+                <h3>WhatsApp</h3>
+                <p>Converse diretamente com a equipe da Fonovox.</p>
+                <div className="form-actions">
+                  <a
+                    href={`https://wa.me/${s.whatsapp}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-link"
+                  >
+                    Abrir conversa <ArrowUpRight size={16} />
+                  </a>
+                </div>
+              </div>
             )}
-          </div>
-          <div className="info-card">
-            <Phone />
-            <h3>Telefone</h3>
-            <p>{s.phone || "Telefone a informar pela profissional."}</p>
-          </div>
-          <div className="info-card">
-            <MapPin />
-            <h3>Onde estamos</h3>
-            <p>{s.address || "Endereço oficial a confirmar."}</p>
+
+            {s.phone && (
+              <div className="info-card">
+                <Phone size={24} />
+                <h3>Telefone</h3>
+                <p>{s.phone}</p>
+              </div>
+            )}
+
             {s.address && (
-              <a
-                target="_blank"
-                rel="noreferrer"
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`}
-                className="text-link"
-              >
-                Ver no mapa <ArrowUpRight size={17} />
-              </a>
+              <div className="info-card">
+                <MapPin size={24} />
+                <h3>Endereço</h3>
+                <p>{s.address}</p>
+                <div className="form-actions">
+                  <a
+                    target="_blank"
+                    rel="noreferrer"
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`}
+                    className="text-link"
+                  >
+                    Ver no mapa <ArrowUpRight size={16} />
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {s.hours && (
+              <div className="info-card">
+                <Clock size={24} />
+                <h3>Horários de atendimento</h3>
+                <p>{s.hours}</p>
+              </div>
+            )}
+
+            {s.instagram && (
+              <div className="info-card">
+                <Instagram size={24} />
+                <h3>Instagram</h3>
+                <p>Acompanhe novidades e conteúdos da Fonovox.</p>
+                <div className="form-actions">
+                  <a
+                    className="text-link"
+                    href={`https://instagram.com/${s.instagram.replace("@", "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {s.instagram.startsWith("@") ? s.instagram : `@${s.instagram}`}{" "}
+                    <ArrowUpRight size={16} />
+                  </a>
+                </div>
+              </div>
             )}
           </div>
-        </div>
-        <div>
-          <div className="info-card">
-            <Clock />
-            <h3>Horários de atendimento</h3>
-            <p>{s.hours}</p>
+        )}
+
+        <div className="glass-panel" style={{ maxWidth: 820, marginInline: "auto" }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 24,
+            }}
+          >
+            <div style={{ maxWidth: 500 }}>
+              <span className="eyebrow">
+                <span className="eyebrow-dot" /> ATENDIMENTO
+              </span>
+              <h2 style={{ marginTop: 14, marginBottom: 10 }}>Agende seu atendimento na Fonovox</h2>
+              <p style={{ color: "var(--muted-foreground)" }}>
+                {hasDirectChannels
+                  ? "Você também pode solicitar diretamente um horário pelo nosso agendamento online."
+                  : "Os canais diretos oficiais da clínica serão exibidos aqui assim que configurados. Você pode acessar o agendamento online ou conhecer mais sobre a Fonovox."}
+              </p>
+            </div>
+            <div className="form-actions" style={{ marginTop: 0 }}>
+              <Link className="button" to="/agendamento">
+                <CalendarDays size={17} /> Agendar consulta <ArrowUpRight size={16} />
+              </Link>
+              <Link className="button outline" to="/a-fonovox">
+                A Fonovox
+              </Link>
+            </div>
           </div>
-          <div className="info-card">
-            <CalendarDays />
-            <h3>Um encontro para conhecer você</h3>
-            <p>
-              Experimente a solicitação de horário no ambiente demonstrativo, sem compromisso ou
-              atendimento real.
-            </p>
-            <Link className="button form-actions" to="/agendamento">
-              Agendar um encontro <ArrowUpRight size={17} />
-            </Link>
-          </div>
-          <div className="demo-banner">
-            Não informe dados reais nesta demonstração. Para ativar contatos e atendimentos reais,
-            os dados oficiais deverão ser configurados e validados.
-          </div>
-          {s.instagram && (
-            <a
-              className="text-link"
-              href={`https://instagram.com/${s.instagram.replace("@", "")}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Conheça nosso Instagram <ArrowUpRight size={16} />
-            </a>
-          )}
         </div>
       </div>
     </PublicLayout>

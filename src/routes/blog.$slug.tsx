@@ -1,8 +1,10 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { PublicLayout, PageIntro, LoadError, Missing } from "@/components/fonovox/layout";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
+import { LoadError, Missing, PageIntro, PublicLayout } from "@/components/fonovox/layout";
 import { RichText } from "@/components/fonovox/content";
 import { demoQuery } from "@/lib/demo-query";
-import { meta, dateLabel } from "@/lib/demo";
+import { dateLabel, meta } from "@/lib/demo";
+
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ context, params }) => {
     const data = await context.queryClient.ensureQueryData(demoQuery());
@@ -39,6 +41,7 @@ export const Route = createFileRoute("/blog/$slug")({
     };
   },
 });
+
 function Article() {
   const p = Route.useLoaderData();
   return (
@@ -50,23 +53,25 @@ function Article() {
       />
       <article className="article-detail">
         {p.cover_url && (
-          <img
-            className="institutional-image"
-            src={p.cover_url}
-            width={800}
-            height={400}
-            fetchPriority="high"
-            alt={p.title}
-          />
+          <div className="institutional-frame">
+            <img
+              className="institutional-image"
+              src={p.cover_url}
+              width={800}
+              height={400}
+              fetchPriority="high"
+              alt={p.title}
+            />
+          </div>
         )}
-        <div className="demo-banner">
-          Conteúdo demonstrativo, para revisão da profissional. Não substitui avaliação ou
-          orientação individual.
+        <div className="article-detail-card">
+          <RichText text={p.content} />
+          <div className="form-actions">
+            <Link to="/blog" className="text-link">
+              <ArrowLeft size={16} /> Voltar para o blog
+            </Link>
+          </div>
         </div>
-        <RichText text={p.content} />
-        <Link to="/blog" className="text-link">
-          ← Voltar para o blog
-        </Link>
       </article>
     </PublicLayout>
   );

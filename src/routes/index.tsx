@@ -1,21 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
-  ArrowUpRight,
   ArrowRight,
-  Heart,
+  ArrowUpRight,
   AudioLines,
-  Sparkles,
-  ShieldCheck,
   CalendarDays,
   Check,
+  Heart,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
-import { PublicLayout, ContactCTA, LoadError, Missing } from "@/components/fonovox/layout";
-import { Services, Articles } from "@/components/fonovox/content";
+import { ContactCTA, LoadError, Missing, PublicLayout } from "@/components/fonovox/layout";
+import { Articles, Services } from "@/components/fonovox/content";
 import { demoQuery } from "@/lib/demo-query";
 import { meta } from "@/lib/demo";
 import ines from "@/assets/ines.asset.json";
 import banner from "@/assets/institucional.asset.json";
+
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(demoQuery()),
   component: Index,
@@ -23,93 +24,99 @@ export const Route = createFileRoute("/")({
   notFoundComponent: Missing,
   head: () =>
     meta(
-      "Escuta que acolhe. Cuidado que transforma.",
-      "Conheça a Fonovox e Inês Cristina. Um olhar humano e integrado para a comunicação.",
+      "Fonoaudiologia Integrada",
+      "Fonovox — Fonoaudiologia Integrada. Escuta que acolhe e cuidado humano para a sua comunicação.",
       "/",
     ),
 });
+
 function Index() {
   const { data } = useSuspenseQuery(demoQuery());
+  const activeServices = data.services.filter((s) => s.active);
+  const publishedPosts = data.posts.filter((p) => p.status === "Publicado");
+
   return (
     <PublicLayout>
       <section className="home-hero section-width">
         <div className="hero-copy">
-          <span className="eyebrow hero-eyebrow">
-            <span className="eyebrow-line" /> FONOAUDIOLOGIA COM PROPÓSITO
+          <span className="eyebrow">
+            <span className="eyebrow-dot" /> FONOVOX · FONOAUDIOLOGIA INTEGRADA
           </span>
           <h1>
             Escuta que acolhe.
             <br />
-            Cuidado que
-            <br />
-            <span>transforma.</span>
+            Cuidado que <span>transforma.</span>
           </h1>
           <p>
-            Cada voz tem uma história. Cada pessoa, um universo.
-            <br className="desktop-break" /> Na Fonovox, o cuidado começa com uma escuta
-            <br className="desktop-break" /> atenta e um olhar verdadeiramente humano.
+            Na Fonovox, cada voz carrega uma história. Unimos ciência, sensibilidade e atenção
+            individualizada para cuidar da sua comunicação com clareza e acolhimento.
           </p>
           <div className="hero-actions">
             <Link to="/agendamento" className="button">
-              <CalendarDays size={18} /> Agendar meu encontro <ArrowUpRight size={18} />
+              <CalendarDays size={17} /> Agendar consulta <ArrowUpRight size={17} />
             </Link>
-            <Link to="/sobre-ines" className="text-link">
-              Conheça a Inês <ArrowRight size={17} />
+            <Link to="/a-fonovox" className="button outline">
+              Conheça a Fonovox <ArrowRight size={16} />
             </Link>
           </div>
           <div className="hero-trust">
             <span className="trust-icon">
-              <Heart size={17} />
+              <Heart size={18} />
             </span>
             <div>
               <strong>Mais que comunicar. Conectar.</strong>
-              <span>Um cuidado pensado para você, em cada detalhe.</span>
+              <span>Um atendimento pensado para você, em cada detalhe.</span>
             </div>
           </div>
         </div>
+
         <div className="hero-visual">
           <div className="portrait-frame">
             <img
               src={ines.url}
-              alt="Inês Cristina, representante da Fonovox"
+              alt="Inês Cristina, profissional responsável pela Fonovox"
               width={768}
               height={841}
               fetchPriority="high"
             />
             <div className="portrait-caption">
-              <span className="caption-line" />
-              <div>
-                <strong>Inês Cristina</strong>
-                <span>O rosto e a essência da Fonovox</span>
+              <div className="portrait-caption-left">
+                <span className="caption-line" />
+                <div>
+                  <strong>Inês Cristina</strong>
+                  <span>Profissional responsável · Fonovox</span>
+                </div>
               </div>
             </div>
           </div>
+
           <div className="floating-note">
             <span className="floating-icon">
-              <Heart size={22} strokeWidth={1.5} />
+              <Sparkles size={18} strokeWidth={1.6} />
             </span>
             <span>
               Ciência, sensibilidade
               <br />
-              <strong>e cuidado de verdade.</strong>
+              <strong>e escuta atenta.</strong>
             </span>
-            <Sparkles className="floating-sparkle" size={17} />
           </div>
-          <span className="visual-orbit" />
         </div>
       </section>
-      <section className="values-strip">
-        <div className="section-width">
+
+      <section className="values-strip section-width" aria-label="Pilares da Fonovox">
+        <div className="values-grid">
           {[
-            [Heart, "Acolhimento de verdade", "Você no centro do cuidado"],
-            [AudioLines, "Olhar integrado", "Cada detalhe importa"],
-            [ShieldCheck, "Compromisso com você", "Respeito à sua individualidade"],
-            [Sparkles, "Ciência e sensibilidade", "Conhecimento que acolhe"],
+            [Heart, "Acolhimento humano", "Você no centro de cada encontro"],
+            [AudioLines, "Olhar integrado", "Cada detalhe da comunicação importa"],
+            [ShieldCheck, "Cuidado individualizado", "Respeito à sua história e ao seu tempo"],
+            [Sparkles, "Ciência e sensibilidade", "Conhecimento aliado à presença clínica"],
           ].map(([Icon, title, text]) => {
             const I = Icon as typeof Heart;
             return (
               <div className="value-item" key={String(title)}>
-                <I size={25} strokeWidth={1.3} />
+                <span className="value-icon">
+                  <I size={20} strokeWidth={1.6} />
+                </span>
                 <div>
                   <strong>{String(title)}</strong>
                   <span>{String(text)}</span>
@@ -119,86 +126,91 @@ function Index() {
           })}
         </div>
       </section>
-      <section className="section-width specialties-section">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">CUIDAR É ENTENDER O TODO</span>
-            <h2>Um cuidado. Muitas possibilidades.</h2>
-            <p>Um olhar atento para diferentes formas de se comunicar e viver melhor.</p>
+
+      {activeServices.length > 0 && (
+        <section className="section-width section-block">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">
+                <span className="eyebrow-dot" /> ESPECIALIDADES
+              </span>
+              <h2>Áreas de cuidado na Fonovox.</h2>
+              <p>Atendimento estruturado para diferentes necessidades da comunicação.</p>
+            </div>
+            <Link to="/especialidades" className="text-link">
+              Ver todas as especialidades <ArrowUpRight size={16} />
+            </Link>
           </div>
-          <Link to="/especialidades" className="text-link">
-            Todas as especialidades <ArrowUpRight size={17} />
-          </Link>
-        </div>
-        <Services data={data} />
-        <p className="content-disclaimer">
-          Serviços ilustrativos para esta demonstração. A oferta será validada pela profissional.
-        </p>
-      </section>
+          <Services data={data} />
+        </section>
+      )}
+
       <section className="about-home section-width">
         <div className="brand-story">
-          <img
-            src={banner.url}
-            width={1920}
-            height={720}
-            alt="Identidade oficial Fonovox — Fonoaudiologia Integrada"
-            loading="lazy"
-          />
-          <div>
-            <span className="eyebrow">NOSSA ESSÊNCIA</span>
-            <h3>
-              Onde cada história
-              <br />
-              encontra sua voz.
-            </h3>
-            <p>Um espaço de escuta, conexão e cuidado.</p>
+          <div className="brand-story-media">
+            <img
+              src={banner.url}
+              width={1920}
+              height={720}
+              alt="Identidade oficial Fonovox — Fonoaudiologia Integrada"
+              loading="lazy"
+            />
+          </div>
+          <div className="brand-story-body">
+            <span className="eyebrow">
+              <span className="eyebrow-dot" /> NOSSA ESSÊNCIA
+            </span>
+            <h3>Onde cada história encontra sua voz.</h3>
+            <p>Um espaço pensado para escuta qualificada, conexão e acompanhamento contínuo.</p>
             <span className="story-rule" />
           </div>
         </div>
+
         <div className="about-home-copy">
-          <span className="eyebrow">PRAZER, INÊS CRISTINA</span>
-          <h2>
-            Por trás de cada cuidado,
-            <br />
-            uma conexão humana.
-          </h2>
+          <span className="eyebrow">
+            <span className="eyebrow-dot" /> A FONOVOX
+          </span>
+          <h2>Por trás de cada cuidado, uma conexão humana.</h2>
           <p>
-            A Fonovox tem na Inês Cristina seu rosto e sua essência. Uma proposta que valoriza a
-            escuta e respeita a singularidade de cada pessoa.
+            A Fonovox une a estrutura de uma clínica dedicada à fonoaudiologia integrada com a
+            condução sensível e atenta de Inês Cristina, profissional responsável pelo atendimento.
           </p>
           <p>
-            Acreditamos em encontros que acolhem, em caminhos construídos juntos e no poder da
-            comunicação para aproximar pessoas.
+            Acreditamos em encontros acolhedores, caminhos construídos com transparência e no poder
+            da comunicação para transformar relações.
           </p>
           <div className="about-points">
             <span>
-              <Check size={17} /> Escuta atenta e individualizada
+              <Check size={17} /> Escuta atenta e acompanhamento personalizado
             </span>
             <span>
-              <Check size={17} /> Respeito à sua história e ao seu tempo
+              <Check size={17} /> Condução clínica clara e respeitosa
             </span>
           </div>
-          <Link to="/sobre-ines" className="button outline">
-            Conheça a Inês <ArrowUpRight size={17} />
+          <Link to="/a-fonovox" className="button outline">
+            Conheça a Fonovox <ArrowUpRight size={16} />
           </Link>
-          <span className="provisional">
-            Apresentação institucional demonstrativa, sujeita à aprovação.
-          </span>
         </div>
       </section>
-      <section className="blog-home section-width">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">CONHECIMENTO QUE APROXIMA</span>
-            <h2>Conversas que merecem ser ouvidas.</h2>
-            <p>Reflexões e orientações sobre voz, linguagem e comunicação.</p>
+
+      {publishedPosts.length > 0 && (
+        <section className="section-width section-block">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">
+                <span className="eyebrow-dot" /> BLOG FONOVOX
+              </span>
+              <h2>Conversas que merecem ser ouvidas.</h2>
+              <p>Artigos e orientações sobre voz, linguagem e comunicação.</p>
+            </div>
+            <Link to="/blog" className="text-link">
+              Explorar o blog <ArrowUpRight size={16} />
+            </Link>
           </div>
-          <Link to="/blog" className="text-link">
-            Explore o blog <ArrowUpRight size={17} />
-          </Link>
-        </div>
-        <Articles data={{ ...data, posts: data.posts.slice(0, 3) }} />
-      </section>
+          <Articles data={{ ...data, posts: publishedPosts.slice(0, 3) }} />
+        </section>
+      )}
+
       <ContactCTA />
     </PublicLayout>
   );

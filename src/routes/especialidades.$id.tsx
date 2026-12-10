@@ -1,9 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Clock } from "lucide-react";
-import { PublicLayout, PageIntro, LoadError, Missing } from "@/components/fonovox/layout";
+import { ArrowLeft, ArrowUpRight, Clock } from "lucide-react";
+import { LoadError, Missing, PageIntro, PublicLayout } from "@/components/fonovox/layout";
 import { demoQuery } from "@/lib/demo-query";
 import { meta } from "@/lib/demo";
+
 export const Route = createFileRoute("/especialidades/$id")({
   loader: async ({ context, params }) => {
     const data = await context.queryClient.ensureQueryData(demoQuery());
@@ -16,37 +17,43 @@ export const Route = createFileRoute("/especialidades/$id")({
   notFoundComponent: Missing,
   head: ({ loaderData }) =>
     meta(
-      loaderData?.name ?? "Serviço",
-      loaderData?.description ?? "Serviço não encontrado.",
+      loaderData?.name ?? "Especialidade",
+      loaderData?.description || "Atendimento fonoaudiológico na Fonovox.",
       `/especialidades/${loaderData?.id ?? ""}`,
     ),
 });
+
 function ServiceDetail() {
   const { id } = Route.useParams();
   const { data } = useSuspenseQuery(demoQuery());
-  const service = data.services.find((s) => s.id === id);
+  const service = data.services.find((s) => s.id === id && s.active);
   if (!service) return <Missing />;
+
   return (
     <PublicLayout>
       <PageIntro
-        eyebrow="ESPECIALIDADE DEMONSTRATIVA"
+        eyebrow="ESPECIALIDADE FONOVOX"
         title={service.name}
-        description={service.description}
+        description={
+          service.description || "Atendimento fonoaudiológico integrado e personalizado."
+        }
       />
-      <div className="section-width page-body">
-        <div className="info-card">
-          <h3>Um encontro pensado para você</h3>
+      <div className="section-width page-body" style={{ maxWidth: 820 }}>
+        <div className="glass-panel rich-text">
+          <h2>Sobre este atendimento</h2>
           <p>
-            <Clock size={16} className="inline-icon" /> Duração demonstrativa: {service.duration}{" "}
-            minutos.
+            <Clock size={16} className="inline-icon" />
+            Duração estimada: <strong>{service.duration} minutos</strong>.
           </p>
-          <p>
-            {service.audience}. Indicação individual: a confirmar com a profissional. Este serviço
-            não representa uma oferta real confirmada.
-          </p>
-          <Link to="/agendamento" search={{ servico: service.id }} className="button form-actions">
-            Solicitar horário de teste <ArrowUpRight size={17} />
-          </Link>
+          {service.audience && <p>Público atendido: {service.audience}</p>}
+          <div className="form-actions">
+            <Link to="/agendamento" search={{ servico: service.id }} className="button">
+              Solicitar agendamento <ArrowUpRight size={17} />
+            </Link>
+            <Link to="/especialidades" className="button outline">
+              <ArrowLeft size={16} /> Voltar às especialidades
+            </Link>
+          </div>
         </div>
       </div>
     </PublicLayout>
