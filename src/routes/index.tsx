@@ -1,14 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import {
-  ArrowUpRight,
-  AudioLines,
-  CalendarDays,
-  Check,
-  Heart,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUpRight, AudioLines, CalendarDays, Heart, ShieldCheck, Sparkles } from "lucide-react";
 import { LoadError, Missing, PublicLayout } from "@/components/fonovox/layout";
 import { Articles, Services } from "@/components/fonovox/content";
 import { demoQuery } from "@/lib/demo-query";
@@ -24,7 +16,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     meta(
       "Fonoaudiologia Integrada",
-      "Fonovox — Fonoaudiologia Integrada. Escuta que acolhe e cuidado humano para a sua comunicação.",
+      "Fonovox — Especialistas em Fonoaudiologia Integrada com mais de 30 anos de experiência clínica.",
       "/",
     ),
 });
@@ -49,28 +41,24 @@ function Index() {
           </div>
 
           <div className="hero-copy-content">
+            <span className="eyebrow hero-experience-badge">
+              <span className="eyebrow-dot" /> MAIS DE 30 ANOS DE EXPERIÊNCIA
+            </span>
             <h1>
               Escuta que acolhe.
               <br />
               Cuidado que <span>transforma.</span>
             </h1>
             <p>
-              Na Fonovox, cada voz carrega uma história. Unimos ciência, sensibilidade e atenção
-              individualizada para cuidar da sua comunicação com clareza e acolhimento.
+              Somos especialistas em fonoaudiologia integrada com mais de 30 anos de experiência
+              clínica. Na Fonovox, unimos sólida trajetória técnica, precisão diagnóstica e
+              sensibilidade humana para cuidar da voz, da fala e da comunicação com excelência em
+              cada etapa do atendimento.
             </p>
             <div className="hero-actions">
               <Link to="/agendamento" className="button">
                 <CalendarDays size={17} /> Agendar consulta <ArrowUpRight size={17} />
               </Link>
-            </div>
-            <div className="hero-trust">
-              <span className="trust-icon">
-                <Heart size={18} />
-              </span>
-              <div>
-                <strong>Mais que comunicar. Conectar.</strong>
-                <span>Um atendimento pensado para você, em cada detalhe.</span>
-              </div>
             </div>
           </div>
         </div>
@@ -148,45 +136,6 @@ function Index() {
           <Services data={data} />
         </section>
       )}
-
-      <section className="about-home section-width">
-        <div className="brand-story">
-          <div className="brand-story-body">
-            <span className="eyebrow">
-              <span className="eyebrow-dot" /> NOSSA ESSÊNCIA
-            </span>
-            <h3>Onde cada história encontra sua voz.</h3>
-            <p>Um espaço pensado para escuta qualificada, conexão e acompanhamento contínuo.</p>
-            <span className="story-rule" />
-          </div>
-        </div>
-
-        <div className="about-home-copy">
-          <span className="eyebrow">
-            <span className="eyebrow-dot" /> A FONOVOX
-          </span>
-          <h2>Por trás de cada cuidado, uma conexão humana.</h2>
-          <p>
-            A Fonovox une a estrutura de uma clínica dedicada à fonoaudiologia integrada com a
-            condução sensível e atenta de Inês Cristina, profissional responsável pelo atendimento.
-          </p>
-          <p>
-            Acreditamos em encontros acolhedores, caminhos construídos com transparência e no poder
-            da comunicação para transformar relações.
-          </p>
-          <div className="about-points">
-            <span>
-              <Check size={17} /> Escuta atenta e acompanhamento personalizado
-            </span>
-            <span>
-              <Check size={17} /> Condução clínica clara e respeitosa
-            </span>
-          </div>
-          <Link to="/a-fonovox" className="button outline">
-            Conheça a Fonovox <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      </section>
 
       {publishedPosts.length > 0 && (
         <section className="section-width section-block">
