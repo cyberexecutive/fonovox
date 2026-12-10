@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   fetchAuthProviderStatus,
   getAuthErrorMessage,
+  signInWithSocialProvider,
   type AuthProviderStatus,
   type SocialProvider,
 } from "@/lib/auth";
@@ -103,29 +104,23 @@ export function AuthPanel({
   const handleOAuth = async (provider: SocialProvider) => {
     setError("");
     setNotice("");
+    if (providerStatus && !providerStatus[provider]) {
+      setError(
+        `O login com ${providerNames[provider]} ainda não está ativado no backend (Lovable Cloud → Authentication → Providers).`,
+      );
+      return;
+    }
+
     setOauthLoading(provider);
     try {
-      const status = providerStatus ?? (await fetchAuthProviderStatus());
-      if (status) setProviderStatus(status);
-      if (status && !status[provider]) {
-        setError(
-          `O login com ${providerNames[provider]} ainda não está ativado no backend (Lovable Cloud → Authentication → Providers).`,
-        );
-        setOauthLoading(null);
+      const result = await signInWithSocialProvider(provider, redirectPath);
+      if (result.redirected) {
         return;
       }
-
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          ...(redirectTo ? { redirectTo } : {}),
-          ...(provider === "azure" ? { scopes: "email profile openid" } : {}),
-        },
-      });
-      if (oauthError) {
-        setError(getAuthErrorMessage(oauthError));
-        setOauthLoading(null);
+      if (result.error) {
+        setError(result.error);
       }
+      setOauthLoading(null);
     } catch (err) {
       setError(getAuthErrorMessage(err));
       setOauthLoading(null);

@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
+import {
+  createLovableAuth,
+  type OAuthProvider as LovableOAuthProvider,
+} from "@lovable.dev/cloud-auth-js";
 import { supabase } from "@/integrations/supabase/client";
 
 export type SocialProvider = "google" | "azure" | "apple";
@@ -11,29 +15,13 @@ export type AuthProviderStatus = {
   apple: boolean;
 };
 
-export async function fetchAuthProviderStatus(): Promise<AuthProviderStatus | null> {
-  if (typeof window === "undefined") return null;
-  const url = import.meta.env["VITE_SUPABASE_URL"];
-  const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return null;
+const LOVABLE_PROVIDER_MAP: Record<SocialProvider, LovableOAuthProvider> = {
+  google: "google",
+  azure: "microsoft",
+  apple: "apple",
+};
 
-  try {
-    const res = await fetch(`${String(url).replace(/\/+$/, "")}/auth/v1/settings`, {
-      headers: { apikey: String(key) },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { external?: Record<string, boolean> };
-    const ext = data.external ?? {};
-    return {
-      email: Boolean(ext["email"]),
-      google: Boolean(ext["google"]),
-      azure: Boolean(ext["azure"]),
-      apple: Boolean(ext["apple"]),
-    };
-  } catch {
-    return null;
-  }
-}
+const lovableAuth = createLovableAuth();
 
 export const DEFAULT_MANAGER_EMAILS = ["klaw.com@gmail.com"] as const;
 
@@ -87,6 +75,83 @@ export function getUserInitials(
   return name.slice(0, 2).toUpperCase() || "FV";
 }
 
+export function isLocalhostOrigin(): boolean {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+}
+
+export async function fetchAuthProviderStatus(): Promise<AuthProviderStatus | null> {
+  if (typeof window === "undefined") return null;
+  const url = import.meta.env["VITE_SUPABASE_URL"];
+  const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) return null;
+
+  try {
+    const res = await fetch(`${String(url).replace(/\/+$/, "")}/auth/v1/settings`, {
+      headers: { apikey: String(key) },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { external?: Record<string, boolean> };
+    const ext = data.external ?? {};
+    return {
+      email: Boolean(ext["email"]),
+      google: Boolean(ext["google"]),
+      azure: Boolean(ext["azure"]),
+      apple: Boolean(ext["apple"]),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function signInWithSocialProvider(
+  provider: SocialProvider,
+  redirectPath: string,
+): Promise<{ redirected?: boolean; error?: string }> {
+  const redirectUri =
+    typeof window !== "undefined" ? `${window.location.origin}${redirectPath}` : undefined;
+
+  if (!isLocalhostOrigin()) {
+    const lovableProvider = LOVABLE_PROVIDER_MAP[provider];
+    const result = await lovableAuth.signInWithOAuth(
+      lovableProvider,
+      redirectUri ? { redirect_uri: redirectUri } : undefined,
+    );
+
+    if (result.redirected) {
+      return { redirected: true };
+    }
+
+    if (result.error) {
+      return { error: getAuthErrorMessage(result.error) };
+    }
+
+    if (result.tokens) {
+      const { error: sessionError } = await supabase.auth.setSession(result.tokens);
+      if (sessionError) {
+        return { error: getAuthErrorMessage(sessionError) };
+      }
+      return {};
+    }
+
+    return { error: "Não foi possível concluir a autenticação social." };
+  }
+
+  const { error: oauthError } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: {
+      ...(redirectUri ? { redirectTo: redirectUri } : {}),
+      ...(provider === "azure" ? { scopes: "email profile openid" } : {}),
+    },
+  });
+
+  if (oauthError) {
+    return { error: getAuthErrorMessage(oauthError) };
+  }
+  return { redirected: true };
+}
+
 export function getAuthErrorMessage(error: unknown): string {
   const raw =
     typeof error === "string"
@@ -107,6 +172,18 @@ export function getAuthErrorMessage(error: unknown): string {
   }
   if (msg.includes("password should be at least")) {
     return "A senha deve ter pelo menos 6 caracteres.";
+  }
+  if (msg.includes("popup was blocked")) {
+    return "O navegador bloqueou a janela de login. Permita pop-ups para este site ou abra em uma nova aba.";
+  }
+  if (msg.includes("sign in was cancelled")) {
+    return "Login cancelado antes da conclusão. Tente novamente quando desejar.";
+  }
+  if (msg.includes("preview mode")) {
+    return "Abra o aplicativo em uma nova aba do navegador para concluir este login.";
+  }
+  if (msg.includes("timed out")) {
+    return "O tempo da janela de login expirou. Tente novamente.";
   }
   if (
     msg.includes("email logins are disabled") ||
@@ -135,18 +212,40 @@ export function useAuthSession() {
   useEffect(() => {
     let active = true;
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
+    const init = async () => {
+      try {
+        if (typeof window !== "undefined") {
+          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+          const queryParams = new URLSearchParams(window.location.search);
+          const accessToken = hashParams.get("access_token") ?? queryParams.get("access_token");
+          const refreshToken = hashParams.get("refresh_token") ?? queryParams.get("refresh_token");
+
+          if (accessToken && refreshToken) {
+            await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.hash = "";
+            cleanUrl.searchParams.delete("access_token");
+            cleanUrl.searchParams.delete("refresh_token");
+            cleanUrl.searchParams.delete("state");
+            window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
+          }
+        }
+
+        const { data } = await supabase.auth.getSession();
         if (!active) return;
         setSession(data.session);
-        setLoading(false);
-      })
-      .catch(() => {
+      } catch {
         if (!active) return;
         setSession(null);
-        setLoading(false);
-      });
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void init();
 
     const {
       data: { subscription },

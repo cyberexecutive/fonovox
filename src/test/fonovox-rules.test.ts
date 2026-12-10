@@ -221,5 +221,7 @@ describe("Controle de acesso de gestores e autenticação", () => {
     expect(
       getAuthErrorMessage(new Error("Unsupported provider: provider is not enabled")),
     ).toContain("login social");
+    expect(getAuthErrorMessage(new Error("Popup was blocked"))).toContain("bloqueou a janela");
+    expect(getAuthErrorMessage(new Error("Sign in was cancelled"))).toContain("cancelado");
   });
 });
