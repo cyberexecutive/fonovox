@@ -3,15 +3,45 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+import { navItems, adminNavItem } from "@/components/fonovox/layout";
 
-// Match routes without running loaders or rendering: loaders may need a server or
-// network the test run lacks, and jsdom never loads the stylesheets React waits on.
-describe("App routing", () => {
-  it("matches a page for / instead of falling back to not found", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+describe("App routing and navigation", () => {
+  const routes = [
+    "/",
+    "/a-fonovox",
+    "/especialidades",
+    "/agendamento",
+    "/blog",
+    "/contato",
+    "/painel",
+    "/painel/agenda",
+    "/painel/clientes",
+    "/painel/servicos",
+    "/painel/financeiro",
+    "/painel/blog",
+    "/painel/relatorios",
+    "/painel/configuracoes",
+  ];
 
-    const matches = router.matchRoutes("/");
+  for (const path of routes) {
+    it(`matches ${path} instead of falling back to not found`, () => {
+      const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+      const matches = router.matchRoutes(path);
+      expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+    });
+  }
 
-    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  it("exposes all required destinations in the Explorar navigation without standalone /sobre-ines", () => {
+    const allTargets = [...navItems.map((i) => i.to), adminNavItem.to];
+    expect(allTargets).toEqual([
+      "/",
+      "/a-fonovox",
+      "/especialidades",
+      "/agendamento",
+      "/blog",
+      "/contato",
+      "/painel",
+    ]);
+    expect(allTargets).not.toContain("/sobre-ines");
   });
 });

@@ -1,25 +1,26 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearch, useHydrated } from "@tanstack/react-router";
+import { Link, useHydrated, useNavigate, useSearch } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  Plus,
-  Pencil,
-  Trash2,
-  X,
-  Search,
-  Eye,
   Bold,
-  List,
+  Check,
+  Eye,
   Heading2,
   ImagePlus,
-  Check,
+  List,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
 } from "lucide-react";
 import { demoQuery } from "@/lib/demo-query";
-import { saveDemo, deleteDemo } from "@/lib/demo.functions";
-import { money, localDate, dateLabel, statuses, totals, type DemoData } from "@/lib/demo";
+import { deleteDemo, saveDemo } from "@/lib/demo.functions";
+import { dateLabel, localDate, money, statuses, totals, type DemoData } from "@/lib/demo";
 import { RichText } from "./content";
 import { supabase } from "@/integrations/supabase/client";
+
 type Entity = "clients" | "services" | "appointments" | "finances" | "posts" | "settings";
 type Values = Record<string, string | number | boolean | null>;
 type Field = {
@@ -30,6 +31,7 @@ type Field = {
   required?: boolean;
   full?: boolean;
 };
+
 const labels = {
   clients: "Clientes",
   services: "Serviços",
@@ -38,6 +40,7 @@ const labels = {
   posts: "Blog",
   settings: "Configurações",
 };
+
 const singular = {
   clients: "cliente",
   services: "serviço",
@@ -46,6 +49,16 @@ const singular = {
   posts: "artigo",
   settings: "configuração",
 };
+
+const descriptions = {
+  clients: "Gerencie o cadastro de clientes e consulte o histórico de atendimentos.",
+  services: "Cadastre e controle as especialidades e serviços exibidos no site.",
+  appointments: "Organize horários, confirmações e bloqueios da agenda.",
+  finances: "Registre receitas, despesas e acompanhe o resultado financeiro.",
+  posts: "Escreva, revise e publique artigos no blog da Fonovox.",
+  settings: "Configure os canais oficiais, horários de atendimento e apresentação profissional.",
+};
+
 function defaultValues(entity: Entity, data: DemoData): Values {
   switch (entity) {
     case "clients":
@@ -57,7 +70,7 @@ function defaultValues(entity: Entity, data: DemoData): Values {
         duration: 50,
         price: 0,
         active: true,
-        audience: "Público demonstrativo a confirmar",
+        audience: "",
         available_days: "1,2,3,4,5",
       };
     case "appointments":
@@ -93,23 +106,24 @@ function defaultValues(entity: Entity, data: DemoData): Values {
       return { ...data.settings };
   }
 }
+
 function fields(entity: Entity, data: DemoData): Field[] {
   const statusesOptions = statuses.map((s) => ({ value: s, label: s }));
   switch (entity) {
     case "clients":
       return [
-        { key: "name", label: "Nome fictício", required: true, full: true },
-        { key: "phone", label: "Telefone fictício", required: true },
+        { key: "name", label: "Nome completo", required: true, full: true },
+        { key: "phone", label: "Telefone", required: true },
         { key: "email", label: "E-mail", type: "email" },
         { key: "birth_date", label: "Data de nascimento (opcional)", type: "date" },
       ];
     case "services":
       return [
-        { key: "name", label: "Nome do serviço", required: true, full: true },
-        { key: "description", label: "Descrição demonstrativa", type: "textarea", full: true },
+        { key: "name", label: "Nome da especialidade ou serviço", required: true, full: true },
+        { key: "description", label: "Descrição", type: "textarea", full: true },
         { key: "duration", label: "Duração (minutos)", type: "number", required: true },
-        { key: "price", label: "Valor demonstrativo (R$)", type: "number", required: true },
-        { key: "audience", label: "Público atendido (demonstrativo)", full: true },
+        { key: "price", label: "Valor (R$)", type: "number", required: true },
+        { key: "audience", label: "Público atendido", full: true },
         {
           key: "available_days",
           label: "Dias disponíveis (1=seg, 7=dom)",
@@ -122,7 +136,7 @@ function fields(entity: Entity, data: DemoData): Field[] {
       return [
         {
           key: "client_id",
-          label: "Cliente fictício",
+          label: "Cliente",
           options: [
             { value: "", label: "Sem cliente (bloqueio)" },
             ...data.clients.map((c) => ({ value: c.id, label: c.name })),
@@ -176,7 +190,7 @@ function fields(entity: Entity, data: DemoData): Field[] {
         { key: "slug", label: "Endereço do artigo (slug)", required: true },
         { key: "category", label: "Categoria", required: true },
         { key: "summary", label: "Resumo", type: "textarea", full: true },
-        { key: "content", label: "Texto do artigo", type: "editor", full: true },
+        { key: "content", label: "Conteúdo do artigo", type: "editor", full: true },
         { key: "cover_url", label: "Imagem de capa (URL ou imagem enviada)", full: true },
         {
           key: "status",
@@ -186,12 +200,12 @@ function fields(entity: Entity, data: DemoData): Field[] {
       ];
     case "settings":
       return [
-        { key: "name", label: "Nome da empresa", required: true },
-        { key: "whatsapp", label: "WhatsApp (apenas números, com país)" },
+        { key: "name", label: "Nome da clínica", required: true },
+        { key: "whatsapp", label: "WhatsApp (apenas números, com código do país)" },
         { key: "phone", label: "Telefone" },
         { key: "instagram", label: "Instagram (nome do perfil)" },
         { key: "address", label: "Endereço oficial", full: true },
-        { key: "hours", label: "Horários apresentados no site", full: true },
+        { key: "hours", label: "Horários exibidos no site", full: true },
         { key: "start_hour", label: "Início da agenda (hora)", type: "number", required: true },
         { key: "end_hour", label: "Fim da agenda (hora)", type: "number", required: true },
         {
@@ -200,10 +214,16 @@ function fields(entity: Entity, data: DemoData): Field[] {
           required: true,
           full: true,
         },
-        { key: "bio", label: "Biografia da Inês", type: "textarea", full: true },
+        {
+          key: "bio",
+          label: "Apresentação e credenciais confirmadas de Inês Cristina",
+          type: "textarea",
+          full: true,
+        },
       ];
   }
 }
+
 export function EntityManager({ entity }: { entity: Entity }) {
   const hydrated = useHydrated();
   const { data } = useSuspenseQuery(demoQuery());
@@ -220,22 +240,25 @@ export function EntityManager({ entity }: { entity: Entity }) {
   const qc = useQueryClient();
   const saveFn = useServerFn(saveDemo);
   const deleteFn = useServerFn(deleteDemo);
+
   const save = useMutation({
     mutationFn: saveFn,
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["fonovox-demo"] });
       if (entity !== "settings") setEditing(null);
-      setNotice("Dados demonstrativos salvos.");
+      setNotice("Alterações salvas com sucesso.");
     },
   });
+
   const del = useMutation({
     mutationFn: deleteFn,
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ["fonovox-demo"] });
       setRemove(null);
-      setNotice("Registro demonstrativo excluído.");
+      setNotice("Registro excluído com sucesso.");
     },
   });
+
   const upload = useMutation({
     mutationFn: async (file: File) => {
       if (
@@ -250,6 +273,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
     },
     onSuccess: (path) => setEditing((v) => (v ? { ...v, cover_url: path } : v)),
   });
+
   const set = (key: string, value: string | number | boolean | null) =>
     setEditing((v) => {
       if (!v) return v;
@@ -267,6 +291,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
           .replace(/^-|-$/g, "");
       return next;
     });
+
   const all: Values[] = entity === "settings" ? [] : data[entity].map((r) => ({ ...r }));
   const rows = all.filter((r) => {
     const q = (search.q ?? "").toLowerCase();
@@ -300,6 +325,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
     }
     return true;
   });
+
   const finance =
     entity === "finances"
       ? totals(
@@ -309,6 +335,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
           ),
         )
       : null;
+
   const open = (row?: Values) => {
     save.reset();
     upload.reset();
@@ -326,30 +353,31 @@ export function EntityManager({ entity }: { entity: Entity }) {
         : defaultValues(entity, data),
     );
   };
+
   return (
     <>
       <div className="admin-title">
         <div>
-          <span className="eyebrow">GESTÃO COM MAIS LEVEZA</span>
+          <span className="eyebrow">
+            <span className="eyebrow-dot" /> GESTÃO FONOVOX
+          </span>
           <h1>{labels[entity]}</h1>
-          <p>
-            {entity === "settings"
-              ? "Informações públicas desta demonstração. Não inclua dados privados."
-              : `Organize ${labels[entity].toLowerCase()} com dados exclusivamente fictícios.`}
-          </p>
+          <p>{descriptions[entity]}</p>
         </div>
         {entity !== "settings" && hydrated && (
-          <button className="button small" onClick={() => open()}>
+          <button type="button" className="button small" onClick={() => open()}>
             <Plus size={16} /> Novo {singular[entity]}
           </button>
         )}
       </div>
+
       {notice && (
         <div role="status" className="save-notice">
           <Check size={16} />
           {notice}
         </div>
       )}
+
       {finance && (
         <div className="metric-grid">
           {[
@@ -364,6 +392,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
           ))}
         </div>
       )}
+
       {entity !== "settings" && (
         <>
           <div className="filter-row">
@@ -402,6 +431,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
                   </select>
                 </label>
                 <button
+                  type="button"
                   className="button outline small"
                   onClick={() => navigate({ search: (prev) => ({ ...prev, date: "", q: "" }) })}
                 >
@@ -434,6 +464,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
               </>
             )}
           </div>
+
           <section className="admin-card">
             <div className="table-wrap">
               <table>
@@ -542,7 +573,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
                               {entity === "services"
                                 ? row["active"]
                                   ? "Visível"
-                                  : "Desativado"
+                                  : "Oculto"
                                 : String(row["status"])}
                             </span>
                           )}
@@ -551,6 +582,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
                           <div className="row-actions">
                             {entity === "clients" && (
                               <button
+                                type="button"
                                 aria-label={`Histórico de ${row["name"]}`}
                                 onClick={() => setHistory(rowId)}
                               >
@@ -567,12 +599,14 @@ export function EntityManager({ entity }: { entity: Entity }) {
                               </Link>
                             )}
                             <button
+                              type="button"
                               aria-label={`Editar ${row["name"] ?? row["title"] ?? row["description"] ?? "agendamento"}`}
                               onClick={() => open(row)}
                             >
                               <Pencil size={15} />
                             </button>
                             <button
+                              type="button"
                               aria-label={`Excluir ${row["name"] ?? row["title"] ?? row["description"] ?? "agendamento"}`}
                               onClick={() => {
                                 del.reset();
@@ -590,16 +624,18 @@ export function EntityManager({ entity }: { entity: Entity }) {
               </table>
               {rows.length === 0 && (
                 <p className="empty-state">
-                  Nenhum registro encontrado. Crie um cadastro demonstrativo para começar.
+                  Nenhum registro cadastrado ainda. Clique em &ldquo;Novo {singular[entity]}&rdquo;
+                  para começar.
                 </p>
               )}
             </div>
           </section>
-          <p className="content-disclaimer">
-            Exibindo {rows.length} registros. Até 300 registros por módulo nesta demonstração.
+          <p className="record-count">
+            {rows.length} {rows.length === 1 ? "registro exibido" : "registros exibidos"}.
           </p>
         </>
       )}
+
       {editing && (
         <div className={entity === "settings" ? "settings-form" : "modal-backdrop"}>
           <section
@@ -620,20 +656,16 @@ export function EntityManager({ entity }: { entity: Entity }) {
               </h2>
               {entity !== "settings" && (
                 <button
+                  type="button"
                   className="icon-button"
                   aria-label="Fechar formulário"
                   onClick={() => setEditing(null)}
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               )}
             </div>
-            <div className="demo-banner">
-              Use somente dados fictícios.{" "}
-              {entity === "settings"
-                ? "Deixe em branco as informações oficiais ainda não fornecidas."
-                : ""}
-            </div>
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -718,11 +750,12 @@ export function EntityManager({ entity }: { entity: Entity }) {
                   </label>
                 ))}
               </div>
+
               {entity === "posts" && (
                 <>
                   <div className="upload-row">
                     <label className="upload-control">
-                      <ImagePlus size={17} /> Enviar imagem demonstrativa
+                      <ImagePlus size={17} /> Enviar imagem de capa
                       <input
                         aria-label="Enviar imagem de capa"
                         type="file"
@@ -750,7 +783,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
                     <Eye size={16} /> {preview ? "Fechar prévia" : "Visualizar artigo"}
                   </button>
                   {preview && (
-                    <div className="info-card">
+                    <div className="info-card" style={{ marginTop: 16 }}>
                       <h2>{String(editing["title"])}</h2>
                       <p>{String(editing["summary"])}</p>
                       <RichText text={String(editing["content"])} />
@@ -758,6 +791,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
                   )}
                 </>
               )}
+
               {save.error && (
                 <p role="alert" className="error-message">
                   {save.error.message.startsWith("[")
@@ -765,13 +799,14 @@ export function EntityManager({ entity }: { entity: Entity }) {
                     : save.error.message}
                 </p>
               )}
+
               <div className="form-actions">
                 <button className="button" disabled={save.isPending || upload.isPending}>
                   {save.isPending
                     ? "Salvando…"
                     : entity === "posts" && editing["status"] === "Publicado"
                       ? "Publicar artigo"
-                      : "Salvar dados demonstrativos"}
+                      : "Salvar alterações"}
                 </button>
                 {entity !== "settings" && (
                   <button type="button" className="button outline" onClick={() => setEditing(null)}>
@@ -783,6 +818,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
           </section>
         </div>
       )}
+
       {remove && entity !== "settings" && (
         <div className="modal-backdrop">
           <section
@@ -792,7 +828,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
             aria-label="Confirmar exclusão"
           >
             <h2>Excluir este registro?</h2>
-            <p>Esta ação remove somente o registro demonstrativo selecionado.</p>
+            <p>Esta ação remove permanentemente o registro selecionado.</p>
             {del.error && (
               <p className="error-message" role="alert">
                 {del.error.message}
@@ -800,19 +836,21 @@ export function EntityManager({ entity }: { entity: Entity }) {
             )}
             <div className="form-actions">
               <button
+                type="button"
                 className="button"
                 disabled={del.isPending}
                 onClick={() => del.mutate({ data: { entity, id: remove } })}
               >
                 {del.isPending ? "Excluindo…" : "Confirmar exclusão"}
               </button>
-              <button className="button outline" onClick={() => setRemove(null)}>
+              <button type="button" className="button outline" onClick={() => setRemove(null)}>
                 Cancelar
               </button>
             </div>
           </section>
         </div>
       )}
+
       {history && (
         <div className="modal-backdrop">
           <section
@@ -824,14 +862,15 @@ export function EntityManager({ entity }: { entity: Entity }) {
             <div className="card-heading">
               <h2>Histórico de agendamentos</h2>
               <button
+                type="button"
                 className="icon-button"
                 aria-label="Fechar histórico"
                 onClick={() => setHistory(null)}
               >
-                <X />
+                <X size={18} />
               </button>
             </div>
-            <h3>{data.clients.find((c) => c.id === history)?.name}</h3>
+            <h3 style={{ marginBottom: 14 }}>{data.clients.find((c) => c.id === history)?.name}</h3>
             {data.appointments
               .filter((a) => a.client_id === history)
               .map((a) => (
@@ -845,9 +884,6 @@ export function EntityManager({ entity }: { entity: Entity }) {
             {!data.appointments.some((a) => a.client_id === history) && (
               <p className="empty-state">Ainda não há agendamentos para este cliente.</p>
             )}
-            <div className="demo-banner">
-              Histórico administrativo. Nenhum dado clínico ou diagnóstico é armazenado.
-            </div>
           </section>
         </div>
       )}

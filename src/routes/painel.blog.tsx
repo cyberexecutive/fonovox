@@ -4,7 +4,7 @@ import { meta } from "@/lib/demo";
 export const Route = createFileRoute("/painel/blog")({
   component: () => <EntityManager entity="posts" />,
   head: () => {
-    const h = meta("Blog", "Gestão demonstrativa da Fonovox.", "/painel/blog");
+    const h = meta("Blog", "Gestão de artigos do blog da Fonovox.", "/painel/blog");
     return { ...h, meta: [...h.meta, { name: "robots", content: "noindex,nofollow" }] };
   },
 });

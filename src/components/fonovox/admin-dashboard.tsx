@@ -1,8 +1,9 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { CalendarDays, Users, Wallet, TrendingUp, ArrowUpRight, Clock } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock, TrendingUp, Users, Wallet } from "lucide-react";
 import { demoQuery } from "@/lib/demo-query";
-import { localDate, money, totals, dateLabel, type DemoData } from "@/lib/demo";
+import { dateLabel, localDate, money, totals, type DemoData } from "@/lib/demo";
+
 export function AppointmentTable({
   data,
   rows,
@@ -24,7 +25,11 @@ export function AppointmentTable({
         <tbody>
           {rows.map((a) => (
             <tr key={a.id}>
-              <td>{data.clients.find((c) => c.id === a.client_id)?.name ?? "Horário bloqueado"}</td>
+              <td>
+                <strong>
+                  {data.clients.find((c) => c.id === a.client_id)?.name ?? "Horário bloqueado"}
+                </strong>
+              </td>
               <td>{data.services.find((s) => s.id === a.service_id)?.name ?? "Bloqueio"}</td>
               <td>
                 {dateLabel(a.date)} · {a.time.slice(0, 5)}
@@ -44,6 +49,7 @@ export function AppointmentTable({
     </div>
   );
 }
+
 export function FinanceChart({ data }: { data: DemoData["finances"] }) {
   const months = Array.from(new Set(data.map((r) => r.date.slice(0, 7))))
     .sort()
@@ -57,6 +63,7 @@ export function FinanceChart({ data }: { data: DemoData["finances"] }) {
       ),
     ),
   );
+
   return (
     <div className="finance-chart">
       <div className="chart-legend">
@@ -72,14 +79,14 @@ export function FinanceChart({ data }: { data: DemoData["finances"] }) {
               <div className="bar-pair">
                 <div
                   className="revenue-bar"
-                  style={{ height: `${Math.max(3, (t.revenue / max) * 160)}px` }}
+                  style={{ height: `${Math.max(4, (t.revenue / max) * 160)}px` }}
                   title={money(t.revenue)}
                 >
                   <span>{money(t.revenue)}</span>
                 </div>
                 <div
                   className="expense-bar"
-                  style={{ height: `${Math.max(3, (t.expense / max) * 160)}px` }}
+                  style={{ height: `${Math.max(4, (t.expense / max) * 160)}px` }}
                   title={money(t.expense)}
                 >
                   <span>{money(t.expense)}</span>
@@ -93,11 +100,12 @@ export function FinanceChart({ data }: { data: DemoData["finances"] }) {
             </div>
           );
         })}
-        {months.length === 0 && <p>Nenhum lançamento no período.</p>}
+        {months.length === 0 && <p className="empty-state">Nenhum lançamento no período.</p>}
       </div>
     </div>
   );
 }
+
 export function Dashboard() {
   const { data } = useSuspenseQuery(demoQuery());
   const today = localDate();
@@ -106,18 +114,22 @@ export function Dashboard() {
   const day = data.appointments.filter((a) => a.date === today && a.status !== "Cancelado");
   const pending = data.appointments.filter((a) => a.status === "Pendente").length;
   const confirmed = data.appointments.filter((a) => a.status === "Confirmado").length;
+
   return (
     <>
       <div className="admin-title">
         <div>
-          <span className="eyebrow">SEU CUIDADO, BEM ORGANIZADO</span>
+          <span className="eyebrow">
+            <span className="eyebrow-dot" /> VISÃO GERAL
+          </span>
           <h1>Bem-vinda, Inês.</h1>
-          <p>Um olhar sobre a sua rotina, em um só lugar.</p>
+          <p>Acompanhe sua agenda, clientes, especialidades e finanças em um só lugar.</p>
         </div>
         <Link to="/painel/agenda" className="button small">
-          <CalendarDays size={16} /> Ver agenda <ArrowUpRight size={16} />
+          <CalendarDays size={16} /> Ver agenda <ArrowUpRight size={15} />
         </Link>
       </div>
+
       <div className="metric-grid">
         {[
           [
@@ -126,8 +138,8 @@ export function Dashboard() {
             day.length,
             `${pending} pendentes · ${confirmed} confirmados`,
           ],
-          [Users, "Clientes cadastrados", data.clients.length, "Cadastros fictícios"],
-          [Wallet, "Receitas do mês", money(t.revenue), "Lançamentos demonstrativos"],
+          [Users, "Clientes cadastrados", data.clients.length, "Base ativa da clínica"],
+          [Wallet, "Receitas do mês", money(t.revenue), `${month.length} lançamentos no período`],
           [TrendingUp, "Resultado do mês", money(t.result), `${money(t.expense)} em despesas`],
         ].map(([Icon, title, value, note]) => {
           const I = Icon as typeof Clock;
@@ -143,6 +155,7 @@ export function Dashboard() {
           );
         })}
       </div>
+
       <div className="dashboard-grid">
         <section className="admin-card">
           <div className="card-heading">
@@ -158,34 +171,32 @@ export function Dashboard() {
               .slice(0, 6)}
           />
         </section>
+
         <section className="admin-card">
           <div className="card-heading">
             <h2>Resumo financeiro</h2>
-            <span>Dados fictícios</span>
+            <span>Últimos meses</span>
           </div>
           <FinanceChart data={data.finances} />
         </section>
       </div>
+
       <section className="admin-welcome">
-        <AudioWelcome />
+        <span className="icon-box">
+          <Clock size={24} strokeWidth={1.5} />
+        </span>
         <div>
-          <h2>Mais tempo para o que importa.</h2>
-          <p>Organize seus encontros, acompanhe seus clientes e compartilhe conhecimento.</p>
+          <h2>Mais clareza para a rotina clínica.</h2>
+          <p>Gerencie horários, atualize especialidades e publique novos conteúdos no blog.</p>
         </div>
-        <Link to="/painel/blog" className="text-link">
-          Escrever um artigo <ArrowUpRight size={16} />
+        <Link to="/painel/blog" className="button outline small">
+          Gerenciar blog <ArrowUpRight size={15} />
         </Link>
       </section>
     </>
   );
 }
-function AudioWelcome() {
-  return (
-    <span className="icon-box">
-      <Clock size={27} strokeWidth={1.4} />
-    </span>
-  );
-}
+
 export function Reports() {
   const { data } = useSuspenseQuery(demoQuery());
   const search = useSearch({ from: "/painel" });
@@ -194,15 +205,19 @@ export function Reports() {
     (r) => (!search.start || r.date >= search.start) && (!search.end || r.date <= search.end),
   );
   const t = totals(rows);
+
   return (
     <>
       <div className="admin-title">
         <div>
-          <span className="eyebrow">CLAREZA PARA DECIDIR</span>
+          <span className="eyebrow">
+            <span className="eyebrow-dot" /> INDICADORES
+          </span>
           <h1>Relatórios</h1>
-          <p>Uma visão gerencial dos dados demonstrativos.</p>
+          <p>Acompanhe a evolução financeira e o volume de atendimentos por período.</p>
         </div>
       </div>
+
       <div className="filter-row">
         <label className="field">
           De
@@ -221,6 +236,7 @@ export function Reports() {
           />
         </label>
       </div>
+
       <div className="metric-grid">
         {[
           ["Receitas", t.revenue],
@@ -245,6 +261,7 @@ export function Reports() {
           </strong>
         </div>
       </div>
+
       <section className="admin-card">
         <div className="card-heading">
           <h2>Evolução financeira</h2>
@@ -252,10 +269,6 @@ export function Reports() {
         </div>
         <FinanceChart data={rows} />
       </section>
-      <p className="content-disclaimer">
-        Indicadores calculados sobre até 300 registros demonstrativos por módulo. Nenhum valor
-        representa receita ou despesa real.
-      </p>
     </>
   );
 }
