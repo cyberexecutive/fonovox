@@ -215,6 +215,9 @@ describe("Controle de acesso de gestores e autenticação", () => {
     expect(getAuthErrorMessage(new Error("Invalid login credentials"))).toContain(
       "E-mail ou senha incorretos",
     );
+    expect(getAuthErrorMessage(new Error("Email logins are disabled"))).toContain(
+      "autenticação por e-mail está desativada",
+    );
     expect(
       getAuthErrorMessage(new Error("Unsupported provider: provider is not enabled")),
     ).toContain("login social");

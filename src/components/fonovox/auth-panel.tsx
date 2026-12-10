@@ -1,7 +1,12 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Check, KeyRound, Lock, LogIn, Mail, UserPlus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { getAuthErrorMessage, type SocialProvider } from "@/lib/auth";
+import {
+  fetchAuthProviderStatus,
+  getAuthErrorMessage,
+  type AuthProviderStatus,
+  type SocialProvider,
+} from "@/lib/auth";
 
 type AuthMode = "login" | "signup" | "reset";
 
@@ -72,17 +77,44 @@ export function AuthPanel({
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [oauthLoading, setOauthLoading] = useState<SocialProvider | null>(null);
+  const [providerStatus, setProviderStatus] = useState<AuthProviderStatus | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  useEffect(() => {
+    let active = true;
+    void fetchAuthProviderStatus().then((status) => {
+      if (active && status) setProviderStatus(status);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const redirectTo =
     typeof window !== "undefined" ? `${window.location.origin}${redirectPath}` : undefined;
+
+  const providerNames: Record<SocialProvider, string> = {
+    google: "Google",
+    azure: "Microsoft",
+    apple: "Apple",
+  };
 
   const handleOAuth = async (provider: SocialProvider) => {
     setError("");
     setNotice("");
     setOauthLoading(provider);
     try {
+      const status = providerStatus ?? (await fetchAuthProviderStatus());
+      if (status) setProviderStatus(status);
+      if (status && !status[provider]) {
+        setError(
+          `O login com ${providerNames[provider]} ainda não está ativado no backend (Lovable Cloud → Authentication → Providers).`,
+        );
+        setOauthLoading(null);
+        return;
+      }
+
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider,
         options: {

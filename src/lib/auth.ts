@@ -4,6 +4,37 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type SocialProvider = "google" | "azure" | "apple";
 
+export type AuthProviderStatus = {
+  email: boolean;
+  google: boolean;
+  azure: boolean;
+  apple: boolean;
+};
+
+export async function fetchAuthProviderStatus(): Promise<AuthProviderStatus | null> {
+  if (typeof window === "undefined") return null;
+  const url = import.meta.env["VITE_SUPABASE_URL"];
+  const key = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) return null;
+
+  try {
+    const res = await fetch(`${String(url).replace(/\/+$/, "")}/auth/v1/settings`, {
+      headers: { apikey: String(key) },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { external?: Record<string, boolean> };
+    const ext = data.external ?? {};
+    return {
+      email: Boolean(ext["email"]),
+      google: Boolean(ext["google"]),
+      azure: Boolean(ext["azure"]),
+      apple: Boolean(ext["apple"]),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const DEFAULT_MANAGER_EMAILS = ["klaw.com@gmail.com"] as const;
 
 export function getManagerEmails(): string[] {
@@ -78,11 +109,18 @@ export function getAuthErrorMessage(error: unknown): string {
     return "A senha deve ter pelo menos 6 caracteres.";
   }
   if (
+    msg.includes("email logins are disabled") ||
+    msg.includes("email signups are disabled") ||
+    msg.includes("signups not allowed")
+  ) {
+    return "A autenticação por e-mail está desativada no backend (Lovable Cloud → Auth Settings). Ative Email/Password nas configurações de autenticação do projeto.";
+  }
+  if (
     msg.includes("provider is not enabled") ||
     msg.includes("unsupported provider") ||
     msg.includes("oauth")
   ) {
-    return "Este provedor de login social ainda precisa ser habilitado no painel de autenticação. Enquanto isso, você pode entrar ou criar sua conta com e-mail e senha.";
+    return "Este provedor de login social ainda não está ativado no backend (Lovable Cloud → Auth Settings).";
   }
   if (msg.includes("rate limit") || msg.includes("too many requests")) {
     return "Muitas tentativas em sequência. Aguarde alguns instantes e tente novamente.";
