@@ -360,36 +360,38 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </span>
           </div>
 
-          <div className="footer-legal-actions">
-            <button
-              type="button"
-              className="footer-pill-link"
-              onClick={() => setFooterDialog("faq")}
-            >
-              <HelpCircle size={14} /> FAQ
-            </button>
-            <button
-              type="button"
-              className="footer-pill-link"
-              onClick={() => setFooterDialog("lgpd")}
-            >
-              <ShieldCheck size={14} /> LGPD e Privacidade
-            </button>
-          </div>
-        </div>
+          <div className="footer-right-group">
+            <div className="footer-credit">
+              <img
+                src="/cyber-executive-badge.png"
+                width={22}
+                height={22}
+                alt="Selo Cyber Executive"
+                className="footer-credit-badge"
+                loading="lazy"
+              />
+              <span>
+                by <strong>Cyber Executive | Web Solutions</strong>
+              </span>
+            </div>
 
-        <div className="footer-credit">
-          <img
-            src="/cyber-executive-badge.png"
-            width={24}
-            height={24}
-            alt="Selo Cyber Executive"
-            className="footer-credit-badge"
-            loading="lazy"
-          />
-          <span>
-            Construído por <strong>Cyber Executive | Web Solutions</strong>
-          </span>
+            <div className="footer-legal-actions">
+              <button
+                type="button"
+                className="footer-pill-link"
+                onClick={() => setFooterDialog("faq")}
+              >
+                <HelpCircle size={14} /> FAQ
+              </button>
+              <button
+                type="button"
+                className="footer-pill-link"
+                onClick={() => setFooterDialog("lgpd")}
+              >
+                <ShieldCheck size={14} /> LGPD e Privacidade
+              </button>
+            </div>
+          </div>
         </div>
       </footer>
 
