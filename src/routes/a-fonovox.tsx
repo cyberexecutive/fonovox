@@ -1,13 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, AudioLines, Check, Heart, ShieldCheck, Sparkles } from "lucide-react";
-import {
-  ContactCTA,
-  LoadError,
-  Missing,
-  PageIntro,
-  PublicLayout,
-} from "@/components/fonovox/layout";
+import { LoadError, Missing, PageIntro, PublicLayout } from "@/components/fonovox/layout";
 import { demoQuery } from "@/lib/demo-query";
 import { meta } from "@/lib/demo";
 import { isConfirmedText } from "@/lib/fonovox-filters";
@@ -157,8 +151,6 @@ function Clinic() {
           </div>
         </section>
       </div>
-
-      <ContactCTA />
     </PublicLayout>
   );
 }

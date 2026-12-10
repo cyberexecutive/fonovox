@@ -1,13 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, AudioLines } from "lucide-react";
-import {
-  ContactCTA,
-  LoadError,
-  Missing,
-  PageIntro,
-  PublicLayout,
-} from "@/components/fonovox/layout";
+import { LoadError, Missing, PageIntro, PublicLayout } from "@/components/fonovox/layout";
 import { Services } from "@/components/fonovox/content";
 import { demoQuery } from "@/lib/demo-query";
 import { meta } from "@/lib/demo";
@@ -60,7 +54,6 @@ function ServicesPage() {
           </div>
         )}
       </div>
-      <ContactCTA />
     </PublicLayout>
   );
 }

@@ -3,7 +3,7 @@ import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
-import { navItems, adminNavItem } from "@/components/fonovox/layout";
+import { adminNavItem, headerNavItems, navItems } from "@/components/fonovox/layout";
 
 describe("App routing and navigation", () => {
   const routes = [
@@ -43,5 +43,11 @@ describe("App routing and navigation", () => {
       "/painel",
     ]);
     expect(allTargets).not.toContain("/sobre-ines");
+    expect(headerNavItems.map((i) => i.to)).toEqual([
+      "/",
+      "/a-fonovox",
+      "/especialidades",
+      "/blog",
+    ]);
   });
 });

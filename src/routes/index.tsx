@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { ContactCTA, LoadError, Missing, PublicLayout } from "@/components/fonovox/layout";
+import { LoadError, Missing, PublicLayout } from "@/components/fonovox/layout";
 import { Articles, Services } from "@/components/fonovox/content";
 import { demoQuery } from "@/lib/demo-query";
 import { meta } from "@/lib/demo";
@@ -210,8 +210,6 @@ function Index() {
           <Articles data={{ ...data, posts: publishedPosts.slice(0, 3) }} />
         </section>
       )}
-
-      <ContactCTA />
     </PublicLayout>
   );
 }

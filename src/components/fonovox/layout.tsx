@@ -1,7 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ArrowRight,
   ArrowUpRight,
   AudioLines,
   BookOpen,
@@ -9,7 +8,6 @@ import {
   CalendarDays,
   ChevronDown,
   Compass,
-  Heart,
   Home,
   Lock,
   LogOut,
@@ -18,6 +16,13 @@ import {
 } from "lucide-react";
 import logo from "@/assets/logo.asset.json";
 import { getUserDisplayName, useAuthSession } from "@/lib/auth";
+
+export const headerNavItems = [
+  { to: "/", label: "Início" },
+  { to: "/a-fonovox", label: "A Fonovox" },
+  { to: "/especialidades", label: "Especialidades" },
+  { to: "/blog", label: "Blog" },
+] as const;
 
 export const navItems = [
   {
@@ -78,16 +83,18 @@ export function Brand() {
 
   return (
     <span className="brand">
-      <img
-        ref={imgRef}
-        src={src}
-        width="48"
-        height="48"
-        alt="Símbolo oficial da Fonovox"
-        onError={() => {
-          if (src !== "/favicon.png") setSrc("/favicon.png");
-        }}
-      />
+      <span className="brand-mark">
+        <img
+          ref={imgRef}
+          src={src}
+          width="48"
+          height="48"
+          alt="Símbolo oficial da Fonovox"
+          onError={() => {
+            if (src !== "/favicon.png") setSrc("/favicon.png");
+          }}
+        />
+      </span>
       <span>
         <strong>Fonovox</strong>
         <small>FONOAUDIOLOGIA INTEGRADA</small>
@@ -147,6 +154,21 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <Link to="/" aria-label="Fonovox — página inicial">
             <Brand />
           </Link>
+
+          <nav className="header-nav" aria-label="Navegação principal">
+            {headerNavItems.map((item) => {
+              const active = isRouteActive(pathname, item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`header-nav-link ${active ? "active" : ""}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
 
           <div className="header-actions" ref={popoverRef}>
             <Link to="/agendamento" className="button small header-book">
@@ -310,7 +332,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               </span>
               <span className="nav-popover-meta">
                 <strong>{adminNavItem.label}</strong>
-                <small>{adminNavItem.subtitle}</small>
+                <small>{isManager ? "Acesso de gestor liberado" : adminNavItem.subtitle}</small>
               </span>
               <ArrowUpRight size={15} />
             </Link>
@@ -321,39 +343,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <main>{children}</main>
 
       <footer className="site-footer">
-        <div className="footer-top">
-          <div>
-            <Brand />
-            <p>
-              Escuta que acolhe.
-              <br />
-              Cuidado que transforma.
-            </p>
-          </div>
-          <div>
-            <h3>Navegação</h3>
-            <div className="footer-links">
-              <Link to="/">Início</Link>
-              <Link to="/a-fonovox">A Fonovox</Link>
-              <Link to="/especialidades">Especialidades</Link>
-              <Link to="/blog">Blog</Link>
-            </div>
-          </div>
-          <div>
-            <h3>Atendimento</h3>
-            <p>O primeiro passo para o cuidado começa com uma conversa.</p>
-            <div className="footer-links" style={{ marginTop: 14 }}>
-              <Link to="/agendamento" className="text-link">
-                Agendar consulta <ArrowUpRight size={15} />
-              </Link>
-              <Link to="/contato" className="text-link">
-                Fale com a Fonovox <ArrowRight size={15} />
-              </Link>
-            </div>
-          </div>
+        <div className="footer-compact-top">
+          <Brand />
+          <p className="footer-tagline">Escuta que acolhe. Cuidado que transforma.</p>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Fonovox — Fonoaudiologia Integrada.</span>
+          <span>© {new Date().getFullYear()} Fonovox</span>
           <Link to="/painel" className="footer-admin-link">
             <Lock size={13} /> Painel administrativo <ArrowUpRight size={13} />
           </Link>
@@ -380,31 +375,6 @@ export function PageIntro({
       <h1>{title}</h1>
       <p>{description}</p>
     </div>
-  );
-}
-
-export function ContactCTA() {
-  return (
-    <section className="contact-cta section-width">
-      <div className="cta-decoration" aria-hidden="true">
-        <Heart size={28} strokeWidth={1.6} />
-      </div>
-      <div>
-        <span className="eyebrow">
-          <span className="eyebrow-dot" /> ATENDIMENTO PERSONALIZADO
-        </span>
-        <h2>Estamos aqui para ouvir você.</h2>
-        <p>Conheça um cuidado fonoaudiológico que respeita a sua história e o seu tempo.</p>
-      </div>
-      <div className="contact-cta-actions">
-        <Link to="/agendamento" className="button">
-          Agendar consulta <ArrowUpRight size={17} />
-        </Link>
-        <Link to="/contato" className="button outline">
-          Contato
-        </Link>
-      </div>
-    </section>
   );
 }
 
