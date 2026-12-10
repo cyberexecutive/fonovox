@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { DemoData } from "./demo";
+import { filterConfirmedData } from "./fonovox-filters";
 export const getDemo = createServerFn({ method: "GET" }).handler(async (): Promise<DemoData> => {
   const { publicClient } = await import("./demo.server");
   const db = publicClient();
@@ -13,7 +14,7 @@ export const getDemo = createServerFn({ method: "GET" }).handler(async (): Promi
     db.from("demo_settings").select("*").eq("id", 1).single(),
   ]);
   for (const r of [services, clients, appointments, finances, posts, settings])
-    if (r.error) throw new Error("Não foi possível carregar a demonstração. Tente novamente.");
+    if (r.error) throw new Error("Não foi possível carregar as informações. Tente novamente.");
   if (!settings.data) throw new Error("Configurações não encontradas.");
   const postRows = posts.data ?? [];
   const paths = postRows
@@ -30,14 +31,14 @@ export const getDemo = createServerFn({ method: "GET" }).handler(async (): Promi
       : p.cover_url,
     cover_path: p.cover_url,
   }));
-  return {
+  return filterConfirmedData({
     services: services.data ?? [],
     clients: clients.data ?? [],
     appointments: appointments.data ?? [],
     finances: finances.data ?? [],
     posts: resolved,
     settings: settings.data,
-  };
+  });
 });
 const entity = z.enum(["clients", "services", "appointments", "finances", "posts", "settings"]);
 const values = z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]));
@@ -54,7 +55,7 @@ const schemas = {
     duration: z.coerce.number().int().min(1).max(240),
     price: z.coerce.number().min(0),
     active: z.boolean(),
-    audience: z.string().max(500).default("Público a confirmar"),
+    audience: z.string().max(500).default(""),
     available_days: z
       .string()
       .regex(/^[1-7](,[1-7])*$/)
