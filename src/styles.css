@@ -1470,6 +1470,33 @@ h3 {
   color: var(--bronze);
 }
 
+.footer-credit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--glass-border-warm);
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+}
+
+.footer-credit strong {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--bronze);
+}
+
+.footer-credit-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
 .footer-modal {
   max-width: 640px;
 }

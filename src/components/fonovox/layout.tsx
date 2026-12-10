@@ -377,6 +377,20 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </button>
           </div>
         </div>
+
+        <div className="footer-credit">
+          <img
+            src="/cyber-executive-badge.png"
+            width={24}
+            height={24}
+            alt="Selo Cyber Executive"
+            className="footer-credit-badge"
+            loading="lazy"
+          />
+          <span>
+            Construído por <strong>Cyber Executive | Web Solutions</strong>
+          </span>
+        </div>
       </footer>
 
       <FooterDialog kind={footerDialog} onClose={() => setFooterDialog(null)} />
