@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowUpRight, AudioLines, CalendarDays, Heart, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Sparkles } from "lucide-react";
 import { LoadError, Missing, PublicLayout } from "@/components/fonovox/layout";
 import { Articles, Services } from "@/components/fonovox/content";
+import { HomeDifferentials } from "@/components/fonovox/differentials";
 import { demoQuery } from "@/lib/demo-query";
 import { meta } from "@/lib/demo";
 import ines from "@/assets/ines.asset.json";
@@ -95,29 +96,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="values-strip section-width" aria-label="Pilares da Fonovox">
-        <div className="values-grid">
-          {[
-            [Heart, "Acolhimento humano", "Você no centro de cada encontro"],
-            [AudioLines, "Olhar integrado", "Cada detalhe da comunicação importa"],
-            [ShieldCheck, "Cuidado individualizado", "Respeito à sua história e ao seu tempo"],
-            [Sparkles, "Ciência e sensibilidade", "Conhecimento aliado à presença clínica"],
-          ].map(([Icon, title, text]) => {
-            const I = Icon as typeof Heart;
-            return (
-              <div className="value-item" key={String(title)}>
-                <span className="value-icon">
-                  <I size={20} strokeWidth={1.6} />
-                </span>
-                <div>
-                  <strong>{String(title)}</strong>
-                  <span>{String(text)}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      <HomeDifferentials />
 
       {activeServices.length > 0 && (
         <section className="section-width section-block">
