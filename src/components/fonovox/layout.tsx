@@ -8,14 +8,17 @@ import {
   CalendarDays,
   ChevronDown,
   Compass,
+  HelpCircle,
   Home,
   Lock,
   LogOut,
   Mail,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import logo from "@/assets/logo.asset.json";
 import { getUserDisplayName, useAuthSession } from "@/lib/auth";
+import { FooterDialog, type FooterDialogKind } from "./footer-dialogs";
 
 export const headerNavItems = [
   { to: "/", label: "Início" },
@@ -110,6 +113,7 @@ function isRouteActive(pathname: string, to: string): boolean {
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [footerDialog, setFooterDialog] = useState<FooterDialogKind>(null);
   const [isMobile, setIsMobile] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -343,17 +347,36 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <main>{children}</main>
 
       <footer className="site-footer">
-        <div className="footer-compact-top">
-          <Brand />
-          <p className="footer-tagline">Escuta que acolhe. Cuidado que transforma.</p>
-        </div>
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Fonovox</span>
-          <Link to="/painel" className="footer-admin-link">
-            <Lock size={13} /> Painel administrativo <ArrowUpRight size={13} />
-          </Link>
+        <div className="footer-bar">
+          <div className="footer-brand-copy">
+            <Link to="/" aria-label="Fonovox — página inicial">
+              <Brand />
+            </Link>
+            <span className="footer-rights">
+              © {new Date().getFullYear()} Fonovox. Todos os direitos reservados.
+            </span>
+          </div>
+
+          <div className="footer-legal-actions">
+            <button
+              type="button"
+              className="footer-pill-link"
+              onClick={() => setFooterDialog("faq")}
+            >
+              <HelpCircle size={14} /> FAQ
+            </button>
+            <button
+              type="button"
+              className="footer-pill-link"
+              onClick={() => setFooterDialog("lgpd")}
+            >
+              <ShieldCheck size={14} /> LGPD e Privacidade
+            </button>
+          </div>
         </div>
       </footer>
+
+      <FooterDialog kind={footerDialog} onClose={() => setFooterDialog(null)} />
     </div>
   );
 }
