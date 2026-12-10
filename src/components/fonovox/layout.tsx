@@ -12,10 +12,12 @@ import {
   Heart,
   Home,
   Lock,
+  LogOut,
   Mail,
   X,
 } from "lucide-react";
 import logo from "@/assets/logo.asset.json";
+import { getUserDisplayName, useAuthSession } from "@/lib/auth";
 
 export const navItems = [
   {
@@ -104,6 +106,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const [isMobile, setIsMobile] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user, isAuthenticated, isManager, signOut } = useAuthSession();
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 820px)");
@@ -172,6 +175,24 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 aria-label="Menu de navegação Fonovox"
               >
                 <span className="nav-popover-label">Navegação</span>
+                {isAuthenticated && user && (
+                  <div className="popover-account">
+                    <div className="popover-account-meta">
+                      <strong>{getUserDisplayName(user)}</strong>
+                      <small>{user.email}</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="popover-signout"
+                      onClick={() => {
+                        void signOut();
+                        setOpen(false);
+                      }}
+                    >
+                      <LogOut size={12} /> Sair
+                    </button>
+                  </div>
+                )}
                 <div className="nav-popover-list">
                   {navItems.map((item) => {
                     const Icon = item.icon;
@@ -205,7 +226,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                   </span>
                   <span className="nav-popover-meta">
                     <strong>{adminNavItem.label}</strong>
-                    <small>{adminNavItem.subtitle}</small>
+                    <small>{isManager ? "Acesso de gestor liberado" : adminNavItem.subtitle}</small>
                   </span>
                   <ArrowUpRight size={15} />
                 </Link>
@@ -238,6 +259,24 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 <X size={18} />
               </button>
             </div>
+            {isAuthenticated && user && (
+              <div className="popover-account">
+                <div className="popover-account-meta">
+                  <strong>{getUserDisplayName(user)}</strong>
+                  <small>{user.email}</small>
+                </div>
+                <button
+                  type="button"
+                  className="popover-signout"
+                  onClick={() => {
+                    void signOut();
+                    setOpen(false);
+                  }}
+                >
+                  <LogOut size={12} /> Sair
+                </button>
+              </div>
+            )}
             <div className="nav-popover-list">
               {navItems.map((item) => {
                 const Icon = item.icon;

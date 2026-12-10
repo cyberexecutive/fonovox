@@ -56,7 +56,7 @@ function Panel() {
 
   return (
     <AdminAuthGate>
-      {({ email, onSignOut }) => (
+      {({ email, displayName, initials, onSignOut }) => (
         <div className="admin-shell">
           <aside className={`admin-sidebar ${open ? "is-open" : ""}`}>
             <Link to="/" onClick={() => setOpen(false)}>
@@ -79,9 +79,9 @@ function Panel() {
               ))}
             </nav>
             <div className="sidebar-bottom">
-              <span className="admin-avatar">IC</span>
+              <span className="admin-avatar">{initials}</span>
               <div>
-                <strong>Inês Cristina</strong>
+                <strong>{displayName}</strong>
                 <small title={email}>{email}</small>
               </div>
             </div>
@@ -113,7 +113,7 @@ function Panel() {
                 </span>
               </div>
               <span className="admin-status-pill">
-                <span className="admin-status-dot" /> Sessão autenticada
+                <span className="admin-status-dot" /> Gestor autenticado
               </span>
             </header>
 

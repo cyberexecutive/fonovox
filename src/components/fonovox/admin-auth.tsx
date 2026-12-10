@@ -1,84 +1,23 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Lock, LogIn, ShieldCheck } from "lucide-react";
-import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import type { ReactNode } from "react";
+import { ArrowLeft, CalendarDays, LogOut, ShieldAlert, ShieldCheck } from "lucide-react";
+import { getUserDisplayName, getUserInitials, useAuthSession } from "@/lib/auth";
+import { AuthPanel } from "./auth-panel";
 import { Brand } from "./layout";
 
 export function AdminAuthGate({
   children,
 }: {
-  children: (ctx: { email: string; onSignOut: () => Promise<void> }) => ReactNode;
+  children: (ctx: {
+    email: string;
+    displayName: string;
+    initials: string;
+    onSignOut: () => Promise<void>;
+  }) => ReactNode;
 }) {
-  const [status, setStatus] = useState<"checking" | "authenticated" | "unauthenticated">(
-    "checking",
-  );
-  const [session, setSession] = useState<Session | null>(null);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const { user, loading, isAuthenticated, isManager, signOut } = useAuthSession();
 
-  useEffect(() => {
-    let active = true;
-
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (!active) return;
-        setSession(data.session);
-        setStatus(data.session ? "authenticated" : "unauthenticated");
-      })
-      .catch(() => {
-        if (!active) return;
-        setSession(null);
-        setStatus("unauthenticated");
-      });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!active) return;
-      setSession(nextSession);
-      setStatus(nextSession ? "authenticated" : "unauthenticated");
-    });
-
-    return () => {
-      active = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  const handleSignIn = async (e: FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setSubmitting(true);
-    try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-      if (signInError || !data.session) {
-        setError("Não foi possível validar suas credenciais. Confira e-mail e senha.");
-        return;
-      }
-      setSession(data.session);
-      setStatus("authenticated");
-      setPassword("");
-    } catch {
-      setError("Não foi possível concluir a autenticação no momento. Tente novamente.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    await supabase.auth.signOut();
-    setSession(null);
-    setStatus("unauthenticated");
-  };
-
-  if (status === "checking") {
+  if (loading) {
     return (
       <div className="auth-shell">
         <div className="auth-card" style={{ textAlign: "center" }}>
@@ -94,62 +33,55 @@ export function AdminAuthGate({
     );
   }
 
-  if (status !== "authenticated" || !session) {
+  if (!isAuthenticated || !user) {
     return (
       <div className="auth-shell">
-        <section className="auth-card" aria-labelledby="admin-login-heading">
-          <div className="auth-head">
+        <AuthPanel
+          badge="Acesso do gestor"
+          title="Painel administrativo"
+          subtitle="Entre com sua conta autorizada via Google, Microsoft, Apple ou e-mail e senha."
+          redirectPath="/painel"
+          headerSlot={
             <Link to="/" aria-label="Voltar ao início da Fonovox">
               <Brand />
             </Link>
-            <span className="auth-badge">
-              <Lock size={13} /> Acesso restrito
+          }
+          footerSlot={
+            <Link to="/" className="text-link">
+              <ArrowLeft size={15} /> Voltar ao site da Fonovox
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
+
+  if (!isManager) {
+    return (
+      <div className="auth-shell">
+        <section className="auth-card" style={{ textAlign: "center" }}>
+          <div className="auth-head" style={{ marginBottom: 18 }}>
+            <Link to="/" aria-label="Voltar ao início da Fonovox">
+              <Brand />
+            </Link>
+            <span className="auth-badge" style={{ color: "var(--bordeaux)" }}>
+              <ShieldAlert size={14} /> Permissão restrita
             </span>
-            <h1 id="admin-login-heading">Painel administrativo</h1>
-            <p>Entre com sua conta autorizada para gerenciar a Fonovox.</p>
+            <h2>Acesso exclusivo para gestores</h2>
+            <p>
+              Você está conectado como <strong>{user.email}</strong>, que possui perfil de cliente.
+              Para agendar consultas, utilize a área de agendamento.
+            </p>
           </div>
 
-          <form className="auth-form" onSubmit={handleSignIn}>
-            <label className="field">
-              E-mail
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="nome@fonovox.com.br"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-
-            <label className="field">
-              Senha
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                placeholder="Digite sua senha"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-
-            {error && (
-              <p role="alert" className="error-message" style={{ marginTop: 0 }}>
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="button"
-              disabled={submitting}
-              style={{ width: "100%", marginTop: 4 }}
-            >
-              <LogIn size={16} />
-              {submitting ? "Entrando…" : "Entrar no painel"}
+          <div className="form-actions" style={{ justifyContent: "center", marginTop: 12 }}>
+            <Link to="/agendamento" className="button">
+              <CalendarDays size={16} /> Ir para Agendamento
+            </Link>
+            <button type="button" className="button outline" onClick={signOut}>
+              <LogOut size={16} /> Trocar conta
             </button>
-          </form>
+          </div>
 
           <div className="auth-footer">
             <Link to="/" className="text-link">
@@ -164,10 +96,11 @@ export function AdminAuthGate({
   return (
     <>
       {children({
-        email: session.user.email ?? "Administrador",
-        onSignOut: handleSignOut,
+        email: user.email ?? "",
+        displayName: getUserDisplayName(user),
+        initials: getUserInitials(user),
+        onSignOut: signOut,
       })}
     </>
   );
 }
-

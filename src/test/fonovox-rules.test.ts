@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { overlaps, totals, type DemoData } from "@/lib/demo";
 import { filterConfirmedData, isConfirmedText } from "@/lib/fonovox-filters";
+import { getAuthErrorMessage, isManagerEmail, isManagerUser } from "@/lib/auth";
 
 describe("Regras de negócio da Fonovox", () => {
   it("resultado é receitas menos despesas", () => {
@@ -191,5 +192,31 @@ describe("Filtro de remoção de dados fictícios e provisórios", () => {
     expect(filtered.posts).toHaveLength(1);
     expect(filtered.settings.hours).toBe("");
     expect(filtered.settings.bio).toBe("");
+  });
+});
+
+describe("Controle de acesso de gestores e autenticação", () => {
+  it("reconhece klaw.com@gmail.com como gestor independente de maiúsculas", () => {
+    expect(isManagerEmail("klaw.com@gmail.com")).toBe(true);
+    expect(isManagerEmail("  KLAW.COM@GMAIL.COM  ")).toBe(true);
+    expect(isManagerEmail("cliente@gmail.com")).toBe(false);
+    expect(isManagerEmail("")).toBe(false);
+  });
+
+  it("permite acesso ao painel apenas para gestor configurado ou role administrativa", () => {
+    expect(isManagerUser({ email: "klaw.com@gmail.com", app_metadata: {} })).toBe(true);
+    expect(isManagerUser({ email: "cliente@gmail.com", app_metadata: {} })).toBe(false);
+    expect(isManagerUser({ email: "outro@fonovox.com.br", app_metadata: { role: "admin" } })).toBe(
+      true,
+    );
+  });
+
+  it("traduz erros de autenticação e provedores OAuth para mensagens claras em português", () => {
+    expect(getAuthErrorMessage(new Error("Invalid login credentials"))).toContain(
+      "E-mail ou senha incorretos",
+    );
+    expect(
+      getAuthErrorMessage(new Error("Unsupported provider: provider is not enabled")),
+    ).toContain("login social");
   });
 });
