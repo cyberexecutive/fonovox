@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Fonovox architecture
+- Keep the TanStack Start file router; public sections have separate leaf routes and panel children share the painel layout, so navigation and metadata remain explicit.
+- Demo persistence uses only demo_* Lovable Cloud tables with public demo-only policies; never store actual patient or clinical information there, because the commercial panel is deliberately anonymous.
+- Use server functions for validated writes and public SSR reads, with TanStack Query invalidation for all demo consumers; never persist business records in browser storage.
+- Booking creation uses the transactional demo_book function and advisory-lock slot trigger, so concurrent overlapping requests cannot both succeed.
+- Article media uses private demo-images storage with persisted paths and freshly signed display URLs, because workspace policy blocks public buckets.
+- Preserve official uploaded assets via .asset.json pointers and a square local favicon; define Fonovox colors and typography centrally in styles.css.
+- Tests live in src/test, shared public UI in components/fonovox, and business helpers in lib; no helpers or tests under routes.

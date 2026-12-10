@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796912310605,
+      "tag": "0000_fonovox_demo_foundation",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796912584978,
+      "tag": "0001_demo_image_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796912836658,
+      "tag": "0002_demo_availability",
+      "breakpoints": true
+    }
+  ]
+}

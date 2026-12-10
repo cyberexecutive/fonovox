@@ -10,33 +10,279 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AFonovoxRouteImport } from './routes/a-fonovox'
+import { Route as AgendamentoRouteImport } from './routes/agendamento'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as ContatoRouteImport } from './routes/contato'
+import { Route as EspecialidadesRouteImport } from './routes/especialidades'
+import { Route as PainelRouteImport } from './routes/painel'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SobreInesRouteImport } from './routes/sobre-ines'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as EspecialidadesIndexRouteImport } from './routes/especialidades.index'
+import { Route as EspecialidadesIdRouteImport } from './routes/especialidades.$id'
+import { Route as PainelIndexRouteImport } from './routes/painel.index'
+import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
+import { Route as PainelBlogRouteImport } from './routes/painel.blog'
+import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
+import { Route as PainelConfiguracoesRouteImport } from './routes/painel.configuracoes'
+import { Route as PainelFinanceiroRouteImport } from './routes/painel.financeiro'
+import { Route as PainelRelatoriosRouteImport } from './routes/painel.relatorios'
+import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AFonovoxRoute = AFonovoxRouteImport.update({
+  id: '/a-fonovox',
+  path: '/a-fonovox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgendamentoRoute = AgendamentoRouteImport.update({
+  id: '/agendamento',
+  path: '/agendamento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EspecialidadesRoute = EspecialidadesRouteImport.update({
+  id: '/especialidades',
+  path: '/especialidades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelRoute = PainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreInesRoute = SobreInesRouteImport.update({
+  id: '/sobre-ines',
+  path: '/sobre-ines',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BlogRoute,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BlogRoute,
+} as any)
+const EspecialidadesIndexRoute = EspecialidadesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EspecialidadesRoute,
+} as any)
+const EspecialidadesIdRoute = EspecialidadesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => EspecialidadesRoute,
+} as any)
+const PainelIndexRoute = PainelIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelAgendaRoute = PainelAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelBlogRoute = PainelBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelClientesRoute = PainelClientesRouteImport.update({
+  id: '/clientes',
+  path: '/clientes',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelConfiguracoesRoute = PainelConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelFinanceiroRoute = PainelFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelRelatoriosRoute = PainelRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelServicosRoute = PainelServicosRouteImport.update({
+  id: '/servicos',
+  path: '/servicos',
+  getParentRoute: () => PainelRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/a-fonovox': typeof AFonovoxRoute
+  '/agendamento': typeof AgendamentoRoute
+  '/blog': typeof BlogRouteWithChildren
+  '/contato': typeof ContatoRoute
+  '/especialidades': typeof EspecialidadesRouteWithChildren
+  '/painel': typeof PainelRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-ines': typeof SobreInesRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/especialidades/$id': typeof EspecialidadesIdRoute
+  '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/blog': typeof PainelBlogRoute
+  '/painel/clientes': typeof PainelClientesRoute
+  '/painel/configuracoes': typeof PainelConfiguracoesRoute
+  '/painel/financeiro': typeof PainelFinanceiroRoute
+  '/painel/relatorios': typeof PainelRelatoriosRoute
+  '/painel/servicos': typeof PainelServicosRoute
+  '/blog/': typeof BlogIndexRoute
+  '/especialidades/': typeof EspecialidadesIndexRoute
+  '/painel/': typeof PainelIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/a-fonovox': typeof AFonovoxRoute
+  '/agendamento': typeof AgendamentoRoute
+  '/contato': typeof ContatoRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-ines': typeof SobreInesRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/especialidades/$id': typeof EspecialidadesIdRoute
+  '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/blog': typeof PainelBlogRoute
+  '/painel/clientes': typeof PainelClientesRoute
+  '/painel/configuracoes': typeof PainelConfiguracoesRoute
+  '/painel/financeiro': typeof PainelFinanceiroRoute
+  '/painel/relatorios': typeof PainelRelatoriosRoute
+  '/painel/servicos': typeof PainelServicosRoute
+  '/blog': typeof BlogIndexRoute
+  '/especialidades': typeof EspecialidadesIndexRoute
+  '/painel': typeof PainelIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/a-fonovox': typeof AFonovoxRoute
+  '/agendamento': typeof AgendamentoRoute
+  '/blog': typeof BlogRouteWithChildren
+  '/contato': typeof ContatoRoute
+  '/especialidades': typeof EspecialidadesRouteWithChildren
+  '/painel': typeof PainelRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sobre-ines': typeof SobreInesRoute
+  '/blog/$slug': typeof BlogSlugRoute
+  '/especialidades/$id': typeof EspecialidadesIdRoute
+  '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/blog': typeof PainelBlogRoute
+  '/painel/clientes': typeof PainelClientesRoute
+  '/painel/configuracoes': typeof PainelConfiguracoesRoute
+  '/painel/financeiro': typeof PainelFinanceiroRoute
+  '/painel/relatorios': typeof PainelRelatoriosRoute
+  '/painel/servicos': typeof PainelServicosRoute
+  '/blog/': typeof BlogIndexRoute
+  '/especialidades/': typeof EspecialidadesIndexRoute
+  '/painel/': typeof PainelIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/a-fonovox'
+    | '/agendamento'
+    | '/blog'
+    | '/contato'
+    | '/especialidades'
+    | '/painel'
+    | '/sitemap.xml'
+    | '/sobre-ines'
+    | '/blog/$slug'
+    | '/especialidades/$id'
+    | '/painel/agenda'
+    | '/painel/blog'
+    | '/painel/clientes'
+    | '/painel/configuracoes'
+    | '/painel/financeiro'
+    | '/painel/relatorios'
+    | '/painel/servicos'
+    | '/blog/'
+    | '/especialidades/'
+    | '/painel/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/a-fonovox'
+    | '/agendamento'
+    | '/contato'
+    | '/sitemap.xml'
+    | '/sobre-ines'
+    | '/blog/$slug'
+    | '/especialidades/$id'
+    | '/painel/agenda'
+    | '/painel/blog'
+    | '/painel/clientes'
+    | '/painel/configuracoes'
+    | '/painel/financeiro'
+    | '/painel/relatorios'
+    | '/painel/servicos'
+    | '/blog'
+    | '/especialidades'
+    | '/painel'
+  id:
+    | '__root__'
+    | '/'
+    | '/a-fonovox'
+    | '/agendamento'
+    | '/blog'
+    | '/contato'
+    | '/especialidades'
+    | '/painel'
+    | '/sitemap.xml'
+    | '/sobre-ines'
+    | '/blog/$slug'
+    | '/especialidades/$id'
+    | '/painel/agenda'
+    | '/painel/blog'
+    | '/painel/clientes'
+    | '/painel/configuracoes'
+    | '/painel/financeiro'
+    | '/painel/relatorios'
+    | '/painel/servicos'
+    | '/blog/'
+    | '/especialidades/'
+    | '/painel/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AFonovoxRoute: typeof AFonovoxRoute
+  AgendamentoRoute: typeof AgendamentoRoute
+  BlogRoute: typeof BlogRouteWithChildren
+  ContatoRoute: typeof ContatoRoute
+  EspecialidadesRoute: typeof EspecialidadesRouteWithChildren
+  PainelRoute: typeof PainelRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SobreInesRoute: typeof SobreInesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +294,210 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/a-fonovox': {
+      id: '/a-fonovox'
+      path: '/a-fonovox'
+      fullPath: '/a-fonovox'
+      preLoaderRoute: typeof AFonovoxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agendamento': {
+      id: '/agendamento'
+      path: '/agendamento'
+      fullPath: '/agendamento'
+      preLoaderRoute: typeof AgendamentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/especialidades': {
+      id: '/especialidades'
+      path: '/especialidades'
+      fullPath: '/especialidades'
+      preLoaderRoute: typeof EspecialidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel': {
+      id: '/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre-ines': {
+      id: '/sobre-ines'
+      path: '/sobre-ines'
+      fullPath: '/sobre-ines'
+      preLoaderRoute: typeof SobreInesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/especialidades/': {
+      id: '/especialidades/'
+      path: '/'
+      fullPath: '/especialidades/'
+      preLoaderRoute: typeof EspecialidadesIndexRouteImport
+      parentRoute: typeof EspecialidadesRoute
+    }
+    '/especialidades/$id': {
+      id: '/especialidades/$id'
+      path: '/$id'
+      fullPath: '/especialidades/$id'
+      preLoaderRoute: typeof EspecialidadesIdRouteImport
+      parentRoute: typeof EspecialidadesRoute
+    }
+    '/painel/': {
+      id: '/painel/'
+      path: '/'
+      fullPath: '/painel/'
+      preLoaderRoute: typeof PainelIndexRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/agenda': {
+      id: '/painel/agenda'
+      path: '/agenda'
+      fullPath: '/painel/agenda'
+      preLoaderRoute: typeof PainelAgendaRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/blog': {
+      id: '/painel/blog'
+      path: '/blog'
+      fullPath: '/painel/blog'
+      preLoaderRoute: typeof PainelBlogRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/clientes': {
+      id: '/painel/clientes'
+      path: '/clientes'
+      fullPath: '/painel/clientes'
+      preLoaderRoute: typeof PainelClientesRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/configuracoes': {
+      id: '/painel/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/painel/configuracoes'
+      preLoaderRoute: typeof PainelConfiguracoesRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/financeiro': {
+      id: '/painel/financeiro'
+      path: '/financeiro'
+      fullPath: '/painel/financeiro'
+      preLoaderRoute: typeof PainelFinanceiroRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/relatorios': {
+      id: '/painel/relatorios'
+      path: '/relatorios'
+      fullPath: '/painel/relatorios'
+      preLoaderRoute: typeof PainelRelatoriosRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/servicos': {
+      id: '/painel/servicos'
+      path: '/servicos'
+      fullPath: '/painel/servicos'
+      preLoaderRoute: typeof PainelServicosRouteImport
+      parentRoute: typeof PainelRoute
+    }
   }
 }
 
+interface BlogRouteChildren {
+  BlogSlugRoute: typeof BlogSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
+}
+
+const BlogRouteChildren: BlogRouteChildren = {
+  BlogSlugRoute: BlogSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
+}
+
+const BlogRouteWithChildren = BlogRoute._addFileChildren(BlogRouteChildren)
+
+interface EspecialidadesRouteChildren {
+  EspecialidadesIdRoute: typeof EspecialidadesIdRoute
+  EspecialidadesIndexRoute: typeof EspecialidadesIndexRoute
+}
+
+const EspecialidadesRouteChildren: EspecialidadesRouteChildren = {
+  EspecialidadesIdRoute: EspecialidadesIdRoute,
+  EspecialidadesIndexRoute: EspecialidadesIndexRoute,
+}
+
+const EspecialidadesRouteWithChildren = EspecialidadesRoute._addFileChildren(
+  EspecialidadesRouteChildren,
+)
+
+interface PainelRouteChildren {
+  PainelAgendaRoute: typeof PainelAgendaRoute
+  PainelBlogRoute: typeof PainelBlogRoute
+  PainelClientesRoute: typeof PainelClientesRoute
+  PainelConfiguracoesRoute: typeof PainelConfiguracoesRoute
+  PainelFinanceiroRoute: typeof PainelFinanceiroRoute
+  PainelRelatoriosRoute: typeof PainelRelatoriosRoute
+  PainelServicosRoute: typeof PainelServicosRoute
+  PainelIndexRoute: typeof PainelIndexRoute
+}
+
+const PainelRouteChildren: PainelRouteChildren = {
+  PainelAgendaRoute: PainelAgendaRoute,
+  PainelBlogRoute: PainelBlogRoute,
+  PainelClientesRoute: PainelClientesRoute,
+  PainelConfiguracoesRoute: PainelConfiguracoesRoute,
+  PainelFinanceiroRoute: PainelFinanceiroRoute,
+  PainelRelatoriosRoute: PainelRelatoriosRoute,
+  PainelServicosRoute: PainelServicosRoute,
+  PainelIndexRoute: PainelIndexRoute,
+}
+
+const PainelRouteWithChildren =
+  PainelRoute._addFileChildren(PainelRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AFonovoxRoute: AFonovoxRoute,
+  AgendamentoRoute: AgendamentoRoute,
+  BlogRoute: BlogRouteWithChildren,
+  ContatoRoute: ContatoRoute,
+  EspecialidadesRoute: EspecialidadesRouteWithChildren,
+  PainelRoute: PainelRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SobreInesRoute: SobreInesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,2 @@
+CREATE POLICY demo_images_read ON storage.objects FOR SELECT TO anon,authenticated USING (bucket_id='demo-images' AND (storage.foldername(name))[1]='demonstracao');
+CREATE POLICY demo_images_insert ON storage.objects FOR INSERT TO anon,authenticated WITH CHECK (bucket_id='demo-images' AND (storage.foldername(name))[1]='demonstracao');
