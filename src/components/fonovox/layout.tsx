@@ -352,7 +352,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <footer className="site-footer">
         <div className="footer-bar">
           <div className="footer-brand-copy">
-            <Link to="/" aria-label="Fonovox — página inicial">
+            <Link to="/" aria-label="Fonovox — página inicial" className="footer-brand-link">
               <Brand />
             </Link>
             <span className="footer-rights">
@@ -360,37 +360,35 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </span>
           </div>
 
-          <div className="footer-right-group">
-            <div className="footer-credit">
-              <img
-                src="/cyber-executive-badge.png"
-                width={22}
-                height={22}
-                alt="Selo Cyber Executive"
-                className="footer-credit-badge"
-                loading="lazy"
-              />
-              <span>
-                by <strong>Cyber Executive | Web Solutions</strong>
-              </span>
-            </div>
+          <div className="footer-legal-actions" aria-label="Informações legais e ajuda">
+            <button
+              type="button"
+              className="footer-pill-link"
+              onClick={() => setFooterDialog("faq")}
+            >
+              <HelpCircle size={13} /> FAQ
+            </button>
+            <button
+              type="button"
+              className="footer-pill-link"
+              onClick={() => setFooterDialog("lgpd")}
+            >
+              <ShieldCheck size={13} /> LGPD e Privacidade
+            </button>
+          </div>
 
-            <div className="footer-legal-actions">
-              <button
-                type="button"
-                className="footer-pill-link"
-                onClick={() => setFooterDialog("faq")}
-              >
-                <HelpCircle size={14} /> FAQ
-              </button>
-              <button
-                type="button"
-                className="footer-pill-link"
-                onClick={() => setFooterDialog("lgpd")}
-              >
-                <ShieldCheck size={14} /> LGPD e Privacidade
-              </button>
-            </div>
+          <div className="footer-credit">
+            <img
+              src="/cyber-executive-badge.png"
+              width={18}
+              height={18}
+              alt="Selo Cyber Executive"
+              className="footer-credit-badge"
+              loading="lazy"
+            />
+            <span>
+              by <strong>Cyber Executive | Web Solutions</strong>
+            </span>
           </div>
         </div>
       </footer>
