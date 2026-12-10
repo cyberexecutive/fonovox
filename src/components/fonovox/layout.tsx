@@ -6,13 +6,12 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
-  ChevronDown,
-  Compass,
   HelpCircle,
   Home,
   Lock,
   LogOut,
   Mail,
+  Menu,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -184,14 +183,18 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <button
               type="button"
               className="glass-nav-trigger"
+              aria-label={open ? "Fechar menu" : "Abrir menu"}
               aria-expanded={open}
               aria-haspopup="menu"
               aria-controls="fonovox-explore-menu"
               onClick={() => setOpen((prev) => !prev)}
             >
-              <Compass size={16} className="trigger-icon" />
-              <span>Explorar</span>
-              <ChevronDown size={15} className="trigger-chevron" />
+              {open ? (
+                <X size={16} className="trigger-icon" />
+              ) : (
+                <Menu size={16} className="trigger-icon" />
+              )}
+              <span>Menu</span>
             </button>
 
             {open && !isMobile && (
@@ -275,7 +278,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             aria-label="Menu de navegação móvel"
           >
             <div className="mobile-sheet-head">
-              <span>Explorar a Fonovox</span>
+              <span>Menu Fonovox</span>
               <button
                 type="button"
                 className="icon-button"

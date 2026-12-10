@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
-  ArrowRight,
   ArrowUpRight,
   AudioLines,
   CalendarDays,
@@ -39,33 +38,39 @@ function Index() {
     <PublicLayout>
       <section className="home-hero section-width">
         <div className="hero-copy">
-          <span className="eyebrow">
-            <span className="eyebrow-dot" /> FONOVOX · FONOAUDIOLOGIA INTEGRADA
-          </span>
-          <h1>
-            Escuta que acolhe.
-            <br />
-            Cuidado que <span>transforma.</span>
-          </h1>
-          <p>
-            Na Fonovox, cada voz carrega uma história. Unimos ciência, sensibilidade e atenção
-            individualizada para cuidar da sua comunicação com clareza e acolhimento.
-          </p>
-          <div className="hero-actions">
-            <Link to="/agendamento" className="button">
-              <CalendarDays size={17} /> Agendar consulta <ArrowUpRight size={17} />
-            </Link>
-            <Link to="/a-fonovox" className="button outline">
-              Conheça a Fonovox <ArrowRight size={16} />
-            </Link>
+          <div className="hero-banner-frame">
+            <img
+              src={banner.url}
+              width={1920}
+              height={720}
+              alt="Identidade oficial Fonovox — Fonoaudiologia Integrada"
+              fetchPriority="high"
+            />
           </div>
-          <div className="hero-trust">
-            <span className="trust-icon">
-              <Heart size={18} />
-            </span>
-            <div>
-              <strong>Mais que comunicar. Conectar.</strong>
-              <span>Um atendimento pensado para você, em cada detalhe.</span>
+
+          <div className="hero-copy-content">
+            <h1>
+              Escuta que acolhe.
+              <br />
+              Cuidado que <span>transforma.</span>
+            </h1>
+            <p>
+              Na Fonovox, cada voz carrega uma história. Unimos ciência, sensibilidade e atenção
+              individualizada para cuidar da sua comunicação com clareza e acolhimento.
+            </p>
+            <div className="hero-actions">
+              <Link to="/agendamento" className="button">
+                <CalendarDays size={17} /> Agendar consulta <ArrowUpRight size={17} />
+              </Link>
+            </div>
+            <div className="hero-trust">
+              <span className="trust-icon">
+                <Heart size={18} />
+              </span>
+              <div>
+                <strong>Mais que comunicar. Conectar.</strong>
+                <span>Um atendimento pensado para você, em cada detalhe.</span>
+              </div>
             </div>
           </div>
         </div>
@@ -87,18 +92,17 @@ function Index() {
                   <span>Profissional responsável · Fonovox</span>
                 </div>
               </div>
+              <div className="portrait-caption-note">
+                <span className="portrait-note-icon" aria-hidden="true">
+                  <Sparkles size={15} strokeWidth={1.7} />
+                </span>
+                <span>
+                  Ciência, sensibilidade
+                  <br />
+                  <strong>e escuta atenta.</strong>
+                </span>
+              </div>
             </div>
-          </div>
-
-          <div className="floating-note">
-            <span className="floating-icon">
-              <Sparkles size={18} strokeWidth={1.6} />
-            </span>
-            <span>
-              Ciência, sensibilidade
-              <br />
-              <strong>e escuta atenta.</strong>
-            </span>
           </div>
         </div>
       </section>
@@ -147,15 +151,6 @@ function Index() {
 
       <section className="about-home section-width">
         <div className="brand-story">
-          <div className="brand-story-media">
-            <img
-              src={banner.url}
-              width={1920}
-              height={720}
-              alt="Identidade oficial Fonovox — Fonoaudiologia Integrada"
-              loading="lazy"
-            />
-          </div>
           <div className="brand-story-body">
             <span className="eyebrow">
               <span className="eyebrow-dot" /> NOSSA ESSÊNCIA
