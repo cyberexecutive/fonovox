@@ -14,6 +14,7 @@ describe("App routing and navigation", () => {
     "/blog",
     "/contato",
     "/painel",
+    "/painel/atendimentos",
     "/painel/agenda",
     "/painel/clientes",
     "/painel/servicos",

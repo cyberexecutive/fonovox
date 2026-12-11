@@ -285,6 +285,10 @@ export function MonthlyBarChart({
                   tickMargin={8}
                 />
                 <YAxis
+                  domain={[
+                    0,
+                    (dataMax: number) => Math.max(200, Math.ceil((dataMax * 1.18) / 100) * 100),
+                  ]}
                   tickFormatter={formatAxisCurrency}
                   tick={{ fill: "#6e5549", fontSize: 11.5 }}
                   axisLine={false}
@@ -508,6 +512,14 @@ export function HistoricalTimeSeriesChart({
               />
               <YAxis
                 allowDecimals={metric === "financial"}
+                domain={
+                  metric === "financial"
+                    ? [
+                        0,
+                        (dataMax: number) => Math.max(200, Math.ceil((dataMax * 1.18) / 100) * 100),
+                      ]
+                    : [0, "auto"]
+                }
                 tickFormatter={(value: number) =>
                   metric === "financial" ? formatAxisCurrency(value) : String(value)
                 }

@@ -4,8 +4,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
   CalendarDays,
+  ClipboardList,
   Clock,
   Filter,
+  Search,
   Sparkles,
   TrendingUp,
   Users,
@@ -136,7 +138,6 @@ function SpecialtyFilterBar({
 export function Dashboard() {
   const { data: sourceData } = useSuspenseQuery(demoQuery());
   const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null);
-  const [statusTab, setStatusTab] = useState<"all" | "completed" | "upcoming">("all");
 
   const today = localDate();
   const { data, usingDemoClients, servedClients, averageTicket } = resolveDashboardData(
@@ -181,16 +182,6 @@ export function Dashboard() {
       ? Math.round((filteredTotals.revenue / filteredCompletedCount) * 100) / 100
       : averageTicket;
 
-  const unifiedAppointments = buildUnifiedAppointments(data, selectedSpecialty, today);
-  const visibleAppointments = unifiedAppointments.filter((row) => {
-    if (statusTab === "completed") return row.status === "Concluído";
-    if (statusTab === "upcoming") return row.isUpcoming;
-    return true;
-  });
-
-  const completedTabCount = unifiedAppointments.filter((r) => r.status === "Concluído").length;
-  const upcomingTabCount = unifiedAppointments.filter((r) => r.isUpcoming).length;
-
   return (
     <>
       <div className="admin-title">
@@ -209,6 +200,9 @@ export function Dashboard() {
           )}
         </div>
         <div className="admin-title-actions">
+          <Link to="/painel/atendimentos" className="button outline small">
+            <ClipboardList size={16} /> Ver atendimentos
+          </Link>
           <Link to="/painel/agenda" className="button small">
             <CalendarDays size={16} /> Ver agenda <ArrowUpRight size={15} />
           </Link>
@@ -310,15 +304,138 @@ export function Dashboard() {
         </section>
       </div>
 
-      {/* 4. Seção unificada: Atendimentos */}
+      {/* 4. Série histórica no final do dashboard */}
+      <section className="admin-card dashboard-section-card">
+        <div className="card-heading">
+          <div>
+            <h2>Série histórica{selectedSpecialty ? ` · ${selectedSpecialty}` : ""}</h2>
+            <span className="card-heading-sub">
+              Evolução de faturamento, resultado e volume nos últimos 6 meses
+            </span>
+          </div>
+        </div>
+        <HistoricalTimeSeriesChart
+          series={activeSeries}
+          selectedSpecialty={selectedSpecialty}
+          accentColor={activeAccentColor}
+        />
+      </section>
+    </>
+  );
+}
+
+export function AttendancesPage() {
+  const { data: sourceData } = useSuspenseQuery(demoQuery());
+  const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null);
+  const [statusTab, setStatusTab] = useState<"all" | "completed" | "upcoming">("all");
+  const [query, setQuery] = useState("");
+
+  const today = localDate();
+  const { data, usingDemoClients, servedClients, averageTicket } = resolveDashboardData(
+    sourceData,
+    today,
+  );
+
+  const specialtySlices = buildSpecialtyDistribution(
+    data.appointments,
+    data.services,
+    data.finances,
+  );
+  const unifiedAppointments = buildUnifiedAppointments(data, selectedSpecialty, today);
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleAppointments = unifiedAppointments.filter((row) => {
+    if (statusTab === "completed" && row.status !== "Concluído") return false;
+    if (statusTab === "upcoming" && !row.isUpcoming) return false;
+    if (!normalizedQuery) return true;
+    return (
+      row.clientName.toLowerCase().includes(normalizedQuery) ||
+      row.specialty.toLowerCase().includes(normalizedQuery) ||
+      row.status.toLowerCase().includes(normalizedQuery) ||
+      dateLabel(row.date).toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  const completedRows = unifiedAppointments.filter((r) => r.status === "Concluído");
+  const upcomingRows = unifiedAppointments.filter((r) => r.isUpcoming);
+  const totalRevenue = completedRows.reduce((sum, r) => sum + r.amount, 0);
+  const activeAverage =
+    completedRows.length > 0
+      ? Math.round((totalRevenue / completedRows.length) * 100) / 100
+      : averageTicket;
+
+  return (
+    <>
+      <div className="admin-title">
+        <div>
+          <span className="eyebrow">
+            <span className="eyebrow-dot" /> GESTÃO FONOVOX
+          </span>
+          <h1>Atendimentos</h1>
+          <p>Consulte, filtre por especialidade e acompanhe todos os atendimentos da clínica.</p>
+          {usingDemoClients && (
+            <span className="dashboard-demo-badge">
+              <Sparkles size={13} aria-hidden="true" />
+              Base demonstrativa · {servedClients.length} clientes · média {money(averageTicket)}
+              /atendimento
+            </span>
+          )}
+        </div>
+        <div className="admin-title-actions">
+          <Link to="/painel" className="button outline small">
+            Ver dashboard
+          </Link>
+          <Link to="/painel/agenda" className="button small">
+            <CalendarDays size={16} /> Abrir agenda <ArrowUpRight size={15} />
+          </Link>
+        </div>
+      </div>
+
+      <div className="metric-grid">
+        {[
+          [
+            ClipboardList,
+            "Total exibido",
+            unifiedAppointments.length,
+            selectedSpecialty ? `Em ${selectedSpecialty}` : "Concluídos e agendados",
+          ],
+          [
+            CalendarDays,
+            "Concluídos",
+            completedRows.length,
+            `${upcomingRows.length} próximos agendados`,
+          ],
+          [Wallet, "Valor realizado", money(totalRevenue), "Soma dos atendimentos concluídos"],
+          [TrendingUp, "Ticket médio", money(activeAverage), "Média por atendimento concluído"],
+        ].map(([Icon, title, value, note]) => {
+          const I = Icon as typeof Clock;
+          return (
+            <div className="metric-card" key={String(title)}>
+              <div>
+                <span>{String(title)}</span>
+                <I size={18} />
+              </div>
+              <strong>{String(value)}</strong>
+              <small>{String(note)}</small>
+            </div>
+          );
+        })}
+      </div>
+
+      <SpecialtyFilterBar
+        slices={specialtySlices}
+        selectedSpecialty={selectedSpecialty}
+        onSelect={setSelectedSpecialty}
+      />
+
       <section
         className="admin-card dashboard-section-card"
-        aria-labelledby="dashboard-atendimentos-heading"
+        aria-labelledby="pagina-atendimentos-heading"
       >
         <div className="card-heading card-heading-wrap">
           <div>
-            <h2 id="dashboard-atendimentos-heading">
-              Atendimentos{selectedSpecialty ? ` · ${selectedSpecialty}` : ""}
+            <h2 id="pagina-atendimentos-heading">
+              Lista de atendimentos{selectedSpecialty ? ` · ${selectedSpecialty}` : ""}
             </h2>
             <span className="card-heading-sub">
               {visibleAppointments.length}{" "}
@@ -327,6 +444,17 @@ export function Dashboard() {
           </div>
 
           <div className="card-heading-controls">
+            <label className="search-field attendances-search">
+              <Search size={15} aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Buscar atendimentos"
+                placeholder="Buscar cliente, tipo ou status…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+
             <div
               className="chart-mode-toggle"
               role="tablist"
@@ -348,7 +476,7 @@ export function Dashboard() {
                 className={statusTab === "completed" ? "is-active" : ""}
                 onClick={() => setStatusTab("completed")}
               >
-                Concluídos ({completedTabCount})
+                Concluídos ({completedRows.length})
               </button>
               <button
                 type="button"
@@ -357,13 +485,9 @@ export function Dashboard() {
                 className={statusTab === "upcoming" ? "is-active" : ""}
                 onClick={() => setStatusTab("upcoming")}
               >
-                Próximos ({upcomingTabCount})
+                Próximos ({upcomingRows.length})
               </button>
             </div>
-
-            <Link to="/painel/agenda" className="text-link">
-              Abrir agenda <ArrowUpRight size={15} />
-            </Link>
           </div>
         </div>
 
@@ -404,23 +528,6 @@ export function Dashboard() {
             <p className="empty-state">Nenhum atendimento encontrado para este filtro.</p>
           )}
         </div>
-      </section>
-
-      {/* 5. Série histórica no final do dashboard */}
-      <section className="admin-card dashboard-section-card">
-        <div className="card-heading">
-          <div>
-            <h2>Série histórica{selectedSpecialty ? ` · ${selectedSpecialty}` : ""}</h2>
-            <span className="card-heading-sub">
-              Evolução de faturamento, resultado e volume nos últimos 6 meses
-            </span>
-          </div>
-        </div>
-        <HistoricalTimeSeriesChart
-          series={activeSeries}
-          selectedSpecialty={selectedSpecialty}
-          accentColor={activeAccentColor}
-        />
       </section>
     </>
   );

@@ -24,6 +24,7 @@ import { Route as EspecialidadesIndexRouteImport } from './routes/especialidades
 import { Route as EspecialidadesIdRouteImport } from './routes/especialidades.$id'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
+import { Route as PainelAtendimentosRouteImport } from './routes/painel.atendimentos'
 import { Route as PainelBlogRouteImport } from './routes/painel.blog'
 import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
 import { Route as PainelConfiguracoesRouteImport } from './routes/painel.configuracoes'
@@ -106,6 +107,11 @@ const PainelAgendaRoute = PainelAgendaRouteImport.update({
   path: '/agenda',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelAtendimentosRoute = PainelAtendimentosRouteImport.update({
+  id: '/atendimentos',
+  path: '/atendimentos',
+  getParentRoute: () => PainelRoute,
+} as any)
 const PainelBlogRoute = PainelBlogRouteImport.update({
   id: '/blog',
   path: '/blog',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/especialidades/$id': typeof EspecialidadesIdRoute
   '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/atendimentos': typeof PainelAtendimentosRoute
   '/painel/blog': typeof PainelBlogRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/configuracoes': typeof PainelConfiguracoesRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/especialidades/$id': typeof EspecialidadesIdRoute
   '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/atendimentos': typeof PainelAtendimentosRoute
   '/painel/blog': typeof PainelBlogRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/configuracoes': typeof PainelConfiguracoesRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/especialidades/$id': typeof EspecialidadesIdRoute
   '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/atendimentos': typeof PainelAtendimentosRoute
   '/painel/blog': typeof PainelBlogRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/configuracoes': typeof PainelConfiguracoesRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/especialidades/$id'
     | '/painel/agenda'
+    | '/painel/atendimentos'
     | '/painel/blog'
     | '/painel/clientes'
     | '/painel/configuracoes'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/especialidades/$id'
     | '/painel/agenda'
+    | '/painel/atendimentos'
     | '/painel/blog'
     | '/painel/clientes'
     | '/painel/configuracoes'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/especialidades/$id'
     | '/painel/agenda'
+    | '/painel/atendimentos'
     | '/painel/blog'
     | '/painel/clientes'
     | '/painel/configuracoes'
@@ -392,6 +404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelAgendaRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/atendimentos': {
+      id: '/painel/atendimentos'
+      path: '/atendimentos'
+      fullPath: '/painel/atendimentos'
+      preLoaderRoute: typeof PainelAtendimentosRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/blog': {
       id: '/painel/blog'
       path: '/blog'
@@ -465,6 +484,7 @@ const EspecialidadesRouteWithChildren = EspecialidadesRoute._addFileChildren(
 
 interface PainelRouteChildren {
   PainelAgendaRoute: typeof PainelAgendaRoute
+  PainelAtendimentosRoute: typeof PainelAtendimentosRoute
   PainelBlogRoute: typeof PainelBlogRoute
   PainelClientesRoute: typeof PainelClientesRoute
   PainelConfiguracoesRoute: typeof PainelConfiguracoesRoute
@@ -476,6 +496,7 @@ interface PainelRouteChildren {
 
 const PainelRouteChildren: PainelRouteChildren = {
   PainelAgendaRoute: PainelAgendaRoute,
+  PainelAtendimentosRoute: PainelAtendimentosRoute,
   PainelBlogRoute: PainelBlogRoute,
   PainelClientesRoute: PainelClientesRoute,
   PainelConfiguracoesRoute: PainelConfiguracoesRoute,

@@ -7,6 +7,7 @@ import {
   BookOpen,
   CalendarDays,
   ChartNoAxesCombined,
+  ClipboardList,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -22,6 +23,7 @@ import { meta } from "@/lib/demo";
 
 const links = [
   ["/painel", "Dashboard", LayoutDashboard],
+  ["/painel/atendimentos", "Atendimentos", ClipboardList],
   ["/painel/agenda", "Agenda", CalendarDays],
   ["/painel/clientes", "Clientes", Users],
   ["/painel/servicos", "Serviços", AudioLines],
