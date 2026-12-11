@@ -4,7 +4,12 @@ import type { DemoData } from "@/lib/demo";
 
 describe("Segurança de autorização de gestor e sanitização pública", () => {
   it("aceita claims com role administrativa em app_metadata ou e-mail de gestor autorizado", () => {
-    expect(isManagerClaims({ email: "klaw.com@gmail.com" })).toBe(true);
+    expect(
+      isManagerClaims({ email: "klaw.com@gmail.com", app_metadata: { provider: "google" } }),
+    ).toBe(true);
+    expect(
+      isManagerClaims({ email: "klaw.com@gmail.com", app_metadata: { provider: "email" } }),
+    ).toBe(false);
     expect(
       isManagerClaims({ email: "gestor@fonovox.com.br", app_metadata: { role: "admin" } }),
     ).toBe(true);

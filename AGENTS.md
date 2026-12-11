@@ -31,7 +31,8 @@ use the editor.
 
 ## Fonovox architecture
 - Keep the TanStack Start file router; public sections have separate leaf routes and panel children share the painel layout, so navigation and metadata remain explicit.
-- Demo persistence uses only demo_* Lovable Cloud tables with public demo-only policies; never store actual patient or clinical information there, because the commercial panel is deliberately anonymous.
+- Demo persistence uses only demo_* Lovable Cloud tables with no client policies; all reads and writes go through server functions with the privileged server client, so browsers can never touch the tables directly.
+- Manager access by allow-listed email counts only for Google, Apple or Microsoft sign-ins (verified email); email/password accounts need app_metadata.role, because email sign-up is auto-confirmed.
 - Use server functions for validated writes and public SSR reads, with TanStack Query invalidation for all demo consumers; never persist business records in browser storage.
 - Booking creation uses the transactional demo_book function and advisory-lock slot trigger, so concurrent overlapping requests cannot both succeed.
 - Article media uses private demo-images storage with persisted paths and freshly signed display URLs, because workspace policy blocks public buckets.

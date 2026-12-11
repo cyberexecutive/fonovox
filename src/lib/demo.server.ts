@@ -22,11 +22,21 @@ export function publicClient() {
 }
 
 export async function adminDbClient() {
-  if (process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    return supabaseAdmin;
+  if (!process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
+    throw new Error("Serviço temporariamente indisponível.");
   }
-  return publicClient();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+const VERIFIED_EMAIL_PROVIDERS = new Set(["google", "apple", "azure"]);
+
+function hasVerifiedProvider(appMetadata: Record<string, unknown> | null | undefined): boolean {
+  if (!appMetadata) return false;
+  const list = Array.isArray(appMetadata["providers"]) ? (appMetadata["providers"] as unknown[]) : [];
+  return [appMetadata["provider"], ...list].some((p) =>
+    VERIFIED_EMAIL_PROVIDERS.has(String(p ?? "").toLowerCase()),
+  );
 }
 
 export function getServerManagerEmails(): string[] {
@@ -55,7 +65,7 @@ export function isManagerClaims(claims: Record<string, unknown> | null | undefin
   const email = String(claims["email"] ?? "")
     .trim()
     .toLowerCase();
-  if (!email) return false;
+  if (!email || !hasVerifiedProvider(appMetadata)) return false;
   return getServerManagerEmails().includes(email);
 }
 
@@ -81,8 +91,10 @@ export async function assertManagerUser(
     if (ALLOWED_MANAGER_ROLES.has(role)) return;
 
     const email = (user.email ?? "").trim().toLowerCase();
-    const isConfirmed = Boolean(user.email_confirmed_at || user.confirmed_at);
-    if (isConfirmed && email && getServerManagerEmails().includes(email)) {
+    const verified = (user.identities ?? []).some((i) =>
+      VERIFIED_EMAIL_PROVIDERS.has(i.provider.toLowerCase()),
+    );
+    if (verified && email && getServerManagerEmails().includes(email)) {
       return;
     }
 
