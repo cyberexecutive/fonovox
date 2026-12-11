@@ -1,8 +1,22 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowUpRight, CalendarDays, Clock, TrendingUp, Users, Wallet } from "lucide-react";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  Clock,
+  Sparkles,
+  TrendingUp,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { demoQuery } from "@/lib/demo-query";
 import { dateLabel, localDate, money, totals, type DemoData } from "@/lib/demo";
+import {
+  buildMonthlySeries,
+  buildSpecialtyDistribution,
+  resolveDashboardData,
+} from "@/lib/dashboard-analytics";
+import { HistoricalTimeSeriesChart, MonthlyBarChart, SpecialtyPieChart } from "./dashboard-charts";
 
 export function AppointmentTable({
   data,
@@ -51,69 +65,28 @@ export function AppointmentTable({
 }
 
 export function FinanceChart({ data }: { data: DemoData["finances"] }) {
-  const months = Array.from(new Set(data.map((r) => r.date.slice(0, 7))))
-    .sort()
-    .slice(-6);
-  const max = Math.max(
-    1,
-    ...months.map((m) =>
-      Math.max(
-        totals(data.filter((r) => r.date.startsWith(m))).revenue,
-        totals(data.filter((r) => r.date.startsWith(m))).expense,
-      ),
-    ),
-  );
-
-  return (
-    <div className="finance-chart">
-      <div className="chart-legend">
-        <span className="revenue-key" />
-        Receitas <span className="expense-key" />
-        Despesas
-      </div>
-      <div className="bars">
-        {months.map((m) => {
-          const t = totals(data.filter((r) => r.date.startsWith(m)));
-          return (
-            <div className="bar-group" key={m}>
-              <div className="bar-pair">
-                <div
-                  className="revenue-bar"
-                  style={{ height: `${Math.max(4, (t.revenue / max) * 160)}px` }}
-                  title={money(t.revenue)}
-                >
-                  <span>{money(t.revenue)}</span>
-                </div>
-                <div
-                  className="expense-bar"
-                  style={{ height: `${Math.max(4, (t.expense / max) * 160)}px` }}
-                  title={money(t.expense)}
-                >
-                  <span>{money(t.expense)}</span>
-                </div>
-              </div>
-              <span>
-                {new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(
-                  new Date(m + "-15T12:00:00"),
-                )}
-              </span>
-            </div>
-          );
-        })}
-        {months.length === 0 && <p className="empty-state">Nenhum lançamento no período.</p>}
-      </div>
-    </div>
-  );
+  const series = buildMonthlySeries(data, []);
+  return <MonthlyBarChart series={series} />;
 }
 
 export function Dashboard() {
-  const { data } = useSuspenseQuery(demoQuery());
+  const { data: sourceData } = useSuspenseQuery(demoQuery());
   const today = localDate();
-  const month = data.finances.filter((r) => r.date.startsWith(today.slice(0, 7)));
-  const t = totals(month);
-  const day = data.appointments.filter((a) => a.date === today && a.status !== "Cancelado");
+  const { data, usingDemoClients, servedClients, completedCount, averageTicket } =
+    resolveDashboardData(sourceData, today);
+
+  const monthFinances = data.finances.filter((r) => r.date.startsWith(today.slice(0, 7)));
+  const monthTotals = totals(monthFinances);
+  const allTotals = totals(data.finances);
   const pending = data.appointments.filter((a) => a.status === "Pendente").length;
   const confirmed = data.appointments.filter((a) => a.status === "Confirmado").length;
+
+  const monthlySeries = buildMonthlySeries(data.finances, data.appointments);
+  const specialtySlices = buildSpecialtyDistribution(
+    data.appointments,
+    data.services,
+    data.finances,
+  );
 
   return (
     <>
@@ -124,6 +97,13 @@ export function Dashboard() {
           </span>
           <h1>Bem-vinda, Inês.</h1>
           <p>Acompanhe sua agenda, clientes, especialidades e finanças em um só lugar.</p>
+          {usingDemoClients && (
+            <span className="dashboard-demo-badge">
+              <Sparkles size={13} aria-hidden="true" />
+              Base demonstrativa ativa · {servedClients.length} clientes atendidos (média{" "}
+              {money(averageTicket)}/atendimento)
+            </span>
+          )}
         </div>
         <Link to="/painel/agenda" className="button small">
           <CalendarDays size={16} /> Ver agenda <ArrowUpRight size={15} />
@@ -133,14 +113,29 @@ export function Dashboard() {
       <div className="metric-grid">
         {[
           [
-            CalendarDays,
-            "Agendamentos hoje",
-            day.length,
-            `${pending} pendentes · ${confirmed} confirmados`,
+            Users,
+            "Clientes atendidos",
+            servedClients.length,
+            `${data.clients.length} cadastrados na base ativa`,
           ],
-          [Users, "Clientes cadastrados", data.clients.length, "Base ativa da clínica"],
-          [Wallet, "Receitas do mês", money(t.revenue), `${month.length} lançamentos no período`],
-          [TrendingUp, "Resultado do mês", money(t.result), `${money(t.expense)} em despesas`],
+          [
+            CalendarDays,
+            "Atendimentos concluídos",
+            completedCount,
+            `Ticket médio de ${money(averageTicket)} · ${pending} pend. / ${confirmed} conf.`,
+          ],
+          [
+            Wallet,
+            "Receita acumulada",
+            money(allTotals.revenue),
+            `${money(monthTotals.revenue)} no mês atual`,
+          ],
+          [
+            TrendingUp,
+            "Resultado líquido",
+            money(allTotals.result),
+            `${money(allTotals.expense)} em despesas no período`,
+          ],
         ].map(([Icon, title, value, note]) => {
           const I = Icon as typeof Clock;
           return (
@@ -156,7 +151,69 @@ export function Dashboard() {
         })}
       </div>
 
+      <section className="admin-card dashboard-section-card">
+        <div className="card-heading">
+          <h2>Série histórica financeira</h2>
+          <span>Evolução de faturamento e resultado nos últimos 6 meses</span>
+        </div>
+        <HistoricalTimeSeriesChart series={monthlySeries} />
+      </section>
+
+      <div className="dashboard-charts-grid">
+        <section className="admin-card">
+          <div className="card-heading">
+            <h2>Receitas × Despesas</h2>
+            <span>Gráfico de barras mensal</span>
+          </div>
+          <MonthlyBarChart series={monthlySeries} />
+        </section>
+
+        <section className="admin-card">
+          <div className="card-heading">
+            <h2>Atendimentos por especialidade</h2>
+            <span>Gráfico de pizza · distribuição clínica</span>
+          </div>
+          <SpecialtyPieChart slices={specialtySlices} />
+        </section>
+      </div>
+
       <div className="dashboard-grid">
+        <section className="admin-card">
+          <div className="card-heading">
+            <h2>Clientes atendidos ({servedClients.length})</h2>
+            <span>Média de {money(averageTicket)} por atendimento</span>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Especialidade</th>
+                  <th>Sessões</th>
+                  <th>Média</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {servedClients.map((client) => (
+                  <tr key={client.id}>
+                    <td>
+                      <strong>{client.name}</strong>
+                      <small>Último em {dateLabel(client.lastDate)}</small>
+                    </td>
+                    <td>{client.specialty}</td>
+                    <td>
+                      <span className="status-badge positive">{client.sessions}x</span>
+                    </td>
+                    <td>{money(client.averageTicket)}</td>
+                    <td className="revenue-text">{money(client.totalRevenue)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section className="admin-card">
           <div className="card-heading">
             <h2>Próximos atendimentos</h2>
@@ -170,14 +227,6 @@ export function Dashboard() {
               .filter((a) => a.date >= today && ["Pendente", "Confirmado"].includes(a.status))
               .slice(0, 6)}
           />
-        </section>
-
-        <section className="admin-card">
-          <div className="card-heading">
-            <h2>Resumo financeiro</h2>
-            <span>Últimos meses</span>
-          </div>
-          <FinanceChart data={data.finances} />
         </section>
       </div>
 
@@ -198,13 +247,23 @@ export function Dashboard() {
 }
 
 export function Reports() {
-  const { data } = useSuspenseQuery(demoQuery());
+  const { data: sourceData } = useSuspenseQuery(demoQuery());
+  const { data, averageTicket } = resolveDashboardData(sourceData);
   const search = useSearch({ from: "/painel" });
   const navigate = useNavigate({ from: "/painel" });
   const rows = data.finances.filter(
     (r) => (!search.start || r.date >= search.start) && (!search.end || r.date <= search.end),
   );
+  const filteredAppointments = data.appointments.filter(
+    (a) => (!search.start || a.date >= search.start) && (!search.end || a.date <= search.end),
+  );
   const t = totals(rows);
+  const completedInPeriod = filteredAppointments.filter((a) => a.status === "Concluído").length;
+  const periodAverage =
+    completedInPeriod > 0 ? Math.round((t.revenue / completedInPeriod) * 100) / 100 : averageTicket;
+
+  const monthlySeries = buildMonthlySeries(rows, filteredAppointments);
+  const specialtySlices = buildSpecialtyDistribution(filteredAppointments, data.services, rows);
 
   return (
     <>
@@ -249,26 +308,37 @@ export function Reports() {
           </div>
         ))}
         <div className="metric-card">
-          <span>Atendimentos</span>
-          <strong>
-            {
-              data.appointments.filter(
-                (a) =>
-                  (!search.start || a.date >= search.start) &&
-                  (!search.end || a.date <= search.end),
-              ).length
-            }
-          </strong>
+          <span>Atendimentos concluídos</span>
+          <strong>{completedInPeriod}</strong>
+          <small>Ticket médio de {money(periodAverage)}</small>
         </div>
       </div>
 
-      <section className="admin-card">
+      <section className="admin-card dashboard-section-card">
         <div className="card-heading">
-          <h2>Evolução financeira</h2>
+          <h2>Série histórica financeira</h2>
           <span>Resultado = Receitas − Despesas</span>
         </div>
-        <FinanceChart data={rows} />
+        <HistoricalTimeSeriesChart series={monthlySeries} />
       </section>
+
+      <div className="dashboard-charts-grid">
+        <section className="admin-card">
+          <div className="card-heading">
+            <h2>Receitas × Despesas</h2>
+            <span>Gráfico de barras mensal</span>
+          </div>
+          <MonthlyBarChart series={monthlySeries} />
+        </section>
+
+        <section className="admin-card">
+          <div className="card-heading">
+            <h2>Distribuição por especialidade</h2>
+            <span>Gráfico de pizza</span>
+          </div>
+          <SpecialtyPieChart slices={specialtySlices} />
+        </section>
+      </div>
     </>
   );
 }

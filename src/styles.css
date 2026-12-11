@@ -1755,6 +1755,177 @@ h3 {
   flex: 1;
 }
 
+/* Home Testimonials (Liquid Glass) */
+.testimonials-section {
+  padding-bottom: 52px;
+}
+
+.testimonials-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  font-size: 13px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.testimonials-summary-pill svg {
+  color: var(--gold);
+}
+
+.testimonials-summary-pill strong {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--cafe);
+}
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.testimonial-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 26px 26px 22px;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  transition:
+    border-color 0.26s var(--ease-liquid),
+    box-shadow 0.28s var(--ease-liquid),
+    transform 0.26s var(--ease-liquid);
+}
+
+.testimonial-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.96), transparent);
+  pointer-events: none;
+}
+
+.testimonial-card:hover {
+  border-color: oklch(0.659 0.114 78 / 0.42);
+  box-shadow: var(--glass-shadow-hover);
+  transform: translateY(-3px);
+}
+
+.testimonial-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.testimonial-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--gold);
+}
+
+.testimonial-quote-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: oklch(0.793 0.101 85 / 0.18);
+  border: 1px solid oklch(0.659 0.114 78 / 0.22);
+  color: var(--bronze);
+  flex-shrink: 0;
+}
+
+.testimonial-quote {
+  margin: 0;
+  flex: 1;
+}
+
+.testimonial-quote p {
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--cafe);
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--glass-border-warm);
+}
+
+.testimonial-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--bordeaux);
+  background: linear-gradient(
+    135deg,
+    oklch(1 0 0 / 0.94) 0%,
+    oklch(0.945 0.021 78 / 0.86) 65%,
+    oklch(0.793 0.101 85 / 0.3) 100%
+  );
+  border: 1px solid oklch(0.659 0.114 78 / 0.32);
+  flex-shrink: 0;
+}
+
+.testimonial-author-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.testimonial-author-meta strong {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cafe);
+  line-height: 1.25;
+}
+
+.testimonial-author-meta span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bronze);
+}
+
+.testimonials-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 26px;
+}
+
+.testimonials-toggle-icon {
+  transition: transform 0.26s var(--ease-liquid);
+}
+
+.testimonials-toggle-icon.is-open {
+  transform: rotate(180deg);
+}
+
 /* ============================================================================
    FOOTER (LIQUID GLASS)
    ============================================================================ */
@@ -3036,6 +3207,198 @@ input[type="checkbox"] {
   gap: 20px;
 }
 
+.dashboard-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: var(--font-heading);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--emerald);
+  background: oklch(0.326 0.049 164 / 0.1);
+  border: 1px solid oklch(0.326 0.049 164 / 0.22);
+}
+
+.dashboard-section-card {
+  margin-bottom: 20px;
+}
+
+.dashboard-charts-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.analytics-chart-wrap {
+  padding: 20px 22px 22px;
+}
+
+.chart-canvas {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.chart-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: oklch(0.945 0.021 78 / 0.45);
+  border: 1px dashed var(--glass-border-warm);
+}
+
+.result-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--bordeaux);
+  margin-left: 14px;
+}
+
+.chart-glass-tooltip {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--glass-bg-overlay);
+  backdrop-filter: var(--glass-blur-strong);
+  border: 1px solid oklch(1 0 0 / 0.94);
+  box-shadow: var(--glass-shadow-elevated);
+  font-size: 12.5px;
+  color: var(--cafe);
+  min-width: 180px;
+}
+
+.chart-glass-tooltip > strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cafe);
+  margin-bottom: 8px;
+}
+
+.chart-glass-tooltip-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.chart-glass-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+}
+
+.chart-glass-tooltip-row strong {
+  margin-left: auto;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--cafe);
+}
+
+.chart-tooltip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chart-glass-tooltip-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--glass-border-warm);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--bronze);
+}
+
+.pie-layout {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  align-items: center;
+  gap: 18px;
+}
+
+.pie-canvas {
+  position: relative;
+  width: 100%;
+}
+
+.pie-center-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pie-center-label strong {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--cafe);
+}
+
+.pie-center-label span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.pie-legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.pie-legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.pie-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.pie-legend-name {
+  font-weight: 500;
+  color: var(--cafe);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pie-legend-meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.pie-legend-meta strong {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--cafe);
+}
+
 .admin-card {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
@@ -3500,7 +3863,8 @@ td small {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .dashboard-grid {
+  .dashboard-grid,
+  .dashboard-charts-grid {
     grid-template-columns: 1fr;
   }
 
@@ -3600,11 +3964,20 @@ td small {
   .values-grid,
   .about-home,
   .articles-grid,
+  .testimonials-grid,
   .clinic-values,
   .two-column,
   .booking-layout,
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .pie-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .testimonial-card {
+    padding: 22px 20px 18px;
   }
 
   .section-heading {

@@ -4,6 +4,7 @@ import { ArrowUpRight, CalendarDays, Sparkles } from "lucide-react";
 import { LoadError, Missing, PublicLayout } from "@/components/fonovox/layout";
 import { Articles, Services } from "@/components/fonovox/content";
 import { HomeDifferentials } from "@/components/fonovox/differentials";
+import { HomeTestimonials } from "@/components/fonovox/testimonials";
 import { demoQuery } from "@/lib/demo-query";
 import { meta } from "@/lib/demo";
 import ines from "@/assets/ines.asset.json";
@@ -133,6 +134,8 @@ function Index() {
           <Articles data={{ ...data, posts: publishedPosts.slice(0, 3) }} />
         </section>
       )}
+
+      <HomeTestimonials />
     </PublicLayout>
   );
 }
