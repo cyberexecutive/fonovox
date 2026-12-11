@@ -8,7 +8,10 @@ import {
 } from "@/components/fonovox/testimonials";
 import {
   buildMonthlySeries,
+  buildMonthlySpecialtySeries,
   buildSpecialtyDistribution,
+  buildUnifiedAppointments,
+  filterDataBySpecialty,
   resolveDashboardData,
 } from "@/lib/dashboard-analytics";
 import { totals, type DemoData } from "@/lib/demo";
@@ -97,5 +100,28 @@ describe("Dashboard analytics (10 clientes fictícios, média R$ 200,00 e série
     expect(slices.length).toBeGreaterThanOrEqual(4);
     expect(slices.reduce((sum, s) => sum + s.count, 0)).toBe(20);
     expect(slices.reduce((sum, s) => sum + s.revenue, 0)).toBe(4000);
+
+    const specialtyBarSeries = buildMonthlySpecialtySeries(
+      resolved.data.appointments,
+      resolved.data.services,
+      slices.map((s) => s.name),
+    );
+    expect(specialtyBarSeries).toHaveLength(6);
+    expect(specialtyBarSeries.reduce((sum, p) => sum + p.total, 0)).toBe(20);
+  });
+
+  it("filters dashboard metrics and unified Atendimentos by specialty interactively", () => {
+    const resolved = resolveDashboardData(emptyDemoData(), "2026-12-10");
+
+    const allUnified = buildUnifiedAppointments(resolved.data, null, "2026-12-10");
+    expect(allUnified.length).toBe(22); // 20 concluídos + 2 próximos
+
+    const vocalOnly = buildUnifiedAppointments(resolved.data, "Terapia Vocal", "2026-12-10");
+    expect(vocalOnly.length).toBeGreaterThan(0);
+    expect(vocalOnly.every((row) => row.specialty === "Terapia Vocal")).toBe(true);
+
+    const filteredData = filterDataBySpecialty(resolved.data, "Terapia Vocal");
+    expect(filteredData.appointments.filter((a) => a.status === "Concluído")).toHaveLength(5);
+    expect(totals(filteredData.finances).revenue).toBe(1020);
   });
 });

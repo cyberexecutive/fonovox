@@ -1,20 +1,27 @@
+import { useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
   CalendarDays,
   Clock,
+  Filter,
   Sparkles,
   TrendingUp,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
 import { demoQuery } from "@/lib/demo-query";
 import { dateLabel, localDate, money, totals, type DemoData } from "@/lib/demo";
 import {
   buildMonthlySeries,
+  buildMonthlySpecialtySeries,
   buildSpecialtyDistribution,
+  buildUnifiedAppointments,
+  filterDataBySpecialty,
   resolveDashboardData,
+  type SpecialtySlice,
 } from "@/lib/dashboard-analytics";
 import { HistoricalTimeSeriesChart, MonthlyBarChart, SpecialtyPieChart } from "./dashboard-charts";
 
@@ -69,24 +76,120 @@ export function FinanceChart({ data }: { data: DemoData["finances"] }) {
   return <MonthlyBarChart series={series} />;
 }
 
+function SpecialtyFilterBar({
+  slices,
+  selectedSpecialty,
+  onSelect,
+}: {
+  slices: SpecialtySlice[];
+  selectedSpecialty: string | null;
+  onSelect: (specialty: string | null) => void;
+}) {
+  if (slices.length === 0) return null;
+
+  return (
+    <div className="specialty-filter-bar" role="group" aria-label="Filtrar por tipo de atendimento">
+      <span className="specialty-filter-label">
+        <Filter size={13} aria-hidden="true" />
+        Tipo de atendimento:
+      </span>
+      <div className="specialty-filter-chips">
+        <button
+          type="button"
+          className={`specialty-chip ${selectedSpecialty === null ? "is-active" : ""}`}
+          aria-pressed={selectedSpecialty === null}
+          onClick={() => onSelect(null)}
+        >
+          Todos os tipos
+        </button>
+        {slices.map((slice) => {
+          const isActive = selectedSpecialty === slice.name;
+          return (
+            <button
+              key={slice.name}
+              type="button"
+              className={`specialty-chip ${isActive ? "is-active" : ""}`}
+              aria-pressed={isActive}
+              onClick={() => onSelect(isActive ? null : slice.name)}
+            >
+              <span className="specialty-chip-dot" style={{ backgroundColor: slice.color }} />
+              <span>{slice.name}</span>
+              <small>{slice.count}</small>
+            </button>
+          );
+        })}
+        {selectedSpecialty && (
+          <button
+            type="button"
+            className="specialty-chip specialty-chip-clear"
+            onClick={() => onSelect(null)}
+          >
+            <X size={12} aria-hidden="true" />
+            Limpar
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Dashboard() {
   const { data: sourceData } = useSuspenseQuery(demoQuery());
+  const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null);
+  const [statusTab, setStatusTab] = useState<"all" | "completed" | "upcoming">("all");
+
   const today = localDate();
-  const { data, usingDemoClients, servedClients, completedCount, averageTicket } =
-    resolveDashboardData(sourceData, today);
+  const { data, usingDemoClients, servedClients, averageTicket } = resolveDashboardData(
+    sourceData,
+    today,
+  );
 
-  const monthFinances = data.finances.filter((r) => r.date.startsWith(today.slice(0, 7)));
-  const monthTotals = totals(monthFinances);
-  const allTotals = totals(data.finances);
-  const pending = data.appointments.filter((a) => a.status === "Pendente").length;
-  const confirmed = data.appointments.filter((a) => a.status === "Confirmado").length;
-
-  const monthlySeries = buildMonthlySeries(data.finances, data.appointments);
+  // Full slices & full 6-month timeline anchor (so filtered series keep the same 6-month x-axis)
   const specialtySlices = buildSpecialtyDistribution(
     data.appointments,
     data.services,
     data.finances,
   );
+  const fullMonthlySeries = buildMonthlySeries(data.finances, data.appointments);
+  const allMonthKeys = fullMonthlySeries.map((point) => point.monthKey);
+
+  // Filtered view according to interactive specialty selection
+  const filtered = filterDataBySpecialty(data, selectedSpecialty);
+  const activeSeries = buildMonthlySeries(filtered.finances, filtered.appointments, allMonthKeys);
+  const specialtyBarSeries = buildMonthlySpecialtySeries(
+    data.appointments,
+    data.services,
+    specialtySlices.map((s) => s.name),
+    allMonthKeys,
+  );
+
+  const selectedSlice = selectedSpecialty
+    ? (specialtySlices.find((s) => s.name === selectedSpecialty) ?? null)
+    : null;
+  const activeAccentColor = selectedSlice?.color ?? "#173D31";
+
+  const filteredCompletedCount = filtered.appointments.filter(
+    (a) => a.status === "Concluído",
+  ).length;
+  const filteredUpcomingCount = filtered.appointments.filter(
+    (a) => a.date >= today && ["Pendente", "Confirmado"].includes(a.status),
+  ).length;
+  const filteredTotals = totals(filtered.finances);
+  const monthTotals = totals(filtered.finances.filter((r) => r.date.startsWith(today.slice(0, 7))));
+  const activeAverageTicket =
+    filteredCompletedCount > 0
+      ? Math.round((filteredTotals.revenue / filteredCompletedCount) * 100) / 100
+      : averageTicket;
+
+  const unifiedAppointments = buildUnifiedAppointments(data, selectedSpecialty, today);
+  const visibleAppointments = unifiedAppointments.filter((row) => {
+    if (statusTab === "completed") return row.status === "Concluído";
+    if (statusTab === "upcoming") return row.isUpcoming;
+    return true;
+  });
+
+  const completedTabCount = unifiedAppointments.filter((r) => r.status === "Concluído").length;
+  const upcomingTabCount = unifiedAppointments.filter((r) => r.isUpcoming).length;
 
   return (
     <>
@@ -96,46 +199,58 @@ export function Dashboard() {
             <span className="eyebrow-dot" /> VISÃO GERAL
           </span>
           <h1>Bem-vinda, Inês.</h1>
-          <p>Acompanhe sua agenda, clientes, especialidades e finanças em um só lugar.</p>
+          <p>Acompanhe indicadores, tipos de atendimento, agenda e evolução financeira.</p>
           {usingDemoClients && (
             <span className="dashboard-demo-badge">
               <Sparkles size={13} aria-hidden="true" />
-              Base demonstrativa ativa · {servedClients.length} clientes atendidos (média{" "}
-              {money(averageTicket)}/atendimento)
+              Base demonstrativa · {servedClients.length} clientes · média {money(averageTicket)}
+              /atendimento
             </span>
           )}
         </div>
-        <Link to="/painel/agenda" className="button small">
-          <CalendarDays size={16} /> Ver agenda <ArrowUpRight size={15} />
-        </Link>
+        <div className="admin-title-actions">
+          <Link to="/painel/agenda" className="button small">
+            <CalendarDays size={16} /> Ver agenda <ArrowUpRight size={15} />
+          </Link>
+        </div>
       </div>
 
+      {/* 1. Indicadores principais */}
       <div className="metric-grid">
         {[
           [
-            Users,
-            "Clientes atendidos",
-            servedClients.length,
-            `${data.clients.length} cadastrados na base ativa`,
+            CalendarDays,
+            selectedSpecialty ? `Atendimentos · ${selectedSpecialty}` : "Atendimentos",
+            filteredCompletedCount,
+            `${filteredUpcomingCount} agendados · ${servedClients.length} clientes na base`,
           ],
           [
-            CalendarDays,
-            "Atendimentos concluídos",
-            completedCount,
-            `Ticket médio de ${money(averageTicket)} · ${pending} pend. / ${confirmed} conf.`,
+            Users,
+            "Ticket médio",
+            money(activeAverageTicket),
+            selectedSpecialty
+              ? `Média em ${selectedSpecialty}`
+              : "Média geral por atendimento concluído",
           ],
           [
             Wallet,
             "Receita acumulada",
-            money(allTotals.revenue),
+            money(filteredTotals.revenue),
             `${money(monthTotals.revenue)} no mês atual`,
           ],
-          [
-            TrendingUp,
-            "Resultado líquido",
-            money(allTotals.result),
-            `${money(allTotals.expense)} em despesas no período`,
-          ],
+          selectedSlice
+            ? [
+                TrendingUp,
+                "Participação do tipo",
+                `${selectedSlice.percentage}%`,
+                `${selectedSlice.count} sessões concluídas no período`,
+              ]
+            : [
+                TrendingUp,
+                "Resultado líquido",
+                money(filteredTotals.result),
+                `${money(filteredTotals.expense)} em despesas no período`,
+              ],
         ].map(([Icon, title, value, note]) => {
           const I = Icon as typeof Clock;
           return (
@@ -151,96 +266,161 @@ export function Dashboard() {
         })}
       </div>
 
-      <section className="admin-card dashboard-section-card">
-        <div className="card-heading">
-          <h2>Série histórica financeira</h2>
-          <span>Evolução de faturamento e resultado nos últimos 6 meses</span>
-        </div>
-        <HistoricalTimeSeriesChart series={monthlySeries} />
-      </section>
+      {/* 2. Filtro interativo por tipo de atendimento */}
+      <SpecialtyFilterBar
+        slices={specialtySlices}
+        selectedSpecialty={selectedSpecialty}
+        onSelect={setSelectedSpecialty}
+      />
 
+      {/* 3. Gráficos de Pizza e Barras */}
       <div className="dashboard-charts-grid">
         <section className="admin-card">
           <div className="card-heading">
-            <h2>Receitas × Despesas</h2>
-            <span>Gráfico de barras mensal</span>
+            <div>
+              <h2>Tipos de atendimento</h2>
+              <span className="card-heading-sub">Clique em uma fatia ou item para filtrar</span>
+            </div>
           </div>
-          <MonthlyBarChart series={monthlySeries} />
+          <SpecialtyPieChart
+            slices={specialtySlices}
+            selectedSpecialty={selectedSpecialty}
+            onSelectSpecialty={setSelectedSpecialty}
+          />
         </section>
 
         <section className="admin-card">
           <div className="card-heading">
-            <h2>Atendimentos por especialidade</h2>
-            <span>Gráfico de pizza · distribuição clínica</span>
+            <div>
+              <h2>Desempenho mensal</h2>
+              <span className="card-heading-sub">
+                {selectedSpecialty
+                  ? `Faturamento mensal · ${selectedSpecialty}`
+                  : "Barras interativas por financeiro ou tipo"}
+              </span>
+            </div>
           </div>
-          <SpecialtyPieChart slices={specialtySlices} />
-        </section>
-      </div>
-
-      <div className="dashboard-grid">
-        <section className="admin-card">
-          <div className="card-heading">
-            <h2>Clientes atendidos ({servedClients.length})</h2>
-            <span>Média de {money(averageTicket)} por atendimento</span>
-          </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Cliente</th>
-                  <th>Especialidade</th>
-                  <th>Sessões</th>
-                  <th>Média</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {servedClients.map((client) => (
-                  <tr key={client.id}>
-                    <td>
-                      <strong>{client.name}</strong>
-                      <small>Último em {dateLabel(client.lastDate)}</small>
-                    </td>
-                    <td>{client.specialty}</td>
-                    <td>
-                      <span className="status-badge positive">{client.sessions}x</span>
-                    </td>
-                    <td>{money(client.averageTicket)}</td>
-                    <td className="revenue-text">{money(client.totalRevenue)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="admin-card">
-          <div className="card-heading">
-            <h2>Próximos atendimentos</h2>
-            <Link to="/painel/agenda" className="text-link">
-              Ver todos <ArrowUpRight size={15} />
-            </Link>
-          </div>
-          <AppointmentTable
-            data={data}
-            rows={data.appointments
-              .filter((a) => a.date >= today && ["Pendente", "Confirmado"].includes(a.status))
-              .slice(0, 6)}
+          <MonthlyBarChart
+            series={activeSeries}
+            specialtySeries={specialtyBarSeries}
+            slices={specialtySlices}
+            selectedSpecialty={selectedSpecialty}
+            onSelectSpecialty={setSelectedSpecialty}
           />
         </section>
       </div>
 
-      <section className="admin-welcome">
-        <span className="icon-box">
-          <Clock size={24} strokeWidth={1.5} />
-        </span>
-        <div>
-          <h2>Mais clareza para a rotina clínica.</h2>
-          <p>Gerencie horários, atualize especialidades e publique novos conteúdos no blog.</p>
+      {/* 4. Seção unificada: Atendimentos */}
+      <section
+        className="admin-card dashboard-section-card"
+        aria-labelledby="dashboard-atendimentos-heading"
+      >
+        <div className="card-heading card-heading-wrap">
+          <div>
+            <h2 id="dashboard-atendimentos-heading">
+              Atendimentos{selectedSpecialty ? ` · ${selectedSpecialty}` : ""}
+            </h2>
+            <span className="card-heading-sub">
+              {visibleAppointments.length}{" "}
+              {visibleAppointments.length === 1 ? "registro exibido" : "registros exibidos"}
+            </span>
+          </div>
+
+          <div className="card-heading-controls">
+            <div
+              className="chart-mode-toggle"
+              role="tablist"
+              aria-label="Filtrar status de atendimentos"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={statusTab === "all"}
+                className={statusTab === "all" ? "is-active" : ""}
+                onClick={() => setStatusTab("all")}
+              >
+                Todos ({unifiedAppointments.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={statusTab === "completed"}
+                className={statusTab === "completed" ? "is-active" : ""}
+                onClick={() => setStatusTab("completed")}
+              >
+                Concluídos ({completedTabCount})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={statusTab === "upcoming"}
+                className={statusTab === "upcoming" ? "is-active" : ""}
+                onClick={() => setStatusTab("upcoming")}
+              >
+                Próximos ({upcomingTabCount})
+              </button>
+            </div>
+
+            <Link to="/painel/agenda" className="text-link">
+              Abrir agenda <ArrowUpRight size={15} />
+            </Link>
+          </div>
         </div>
-        <Link to="/painel/blog" className="button outline small">
-          Gerenciar blog <ArrowUpRight size={15} />
-        </Link>
+
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Tipo de atendimento</th>
+                <th>Data e horário</th>
+                <th>Valor</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleAppointments.map((row) => (
+                <tr key={row.id}>
+                  <td>
+                    <strong>{row.clientName}</strong>
+                  </td>
+                  <td>{row.specialty}</td>
+                  <td>
+                    {dateLabel(row.date)} · {row.time.slice(0, 5)}
+                  </td>
+                  <td className="revenue-text">{money(row.amount)}</td>
+                  <td>
+                    <span
+                      className={`status-badge ${row.status === "Confirmado" || row.status === "Concluído" ? "positive" : ""}`}
+                    >
+                      {row.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {visibleAppointments.length === 0 && (
+            <p className="empty-state">Nenhum atendimento encontrado para este filtro.</p>
+          )}
+        </div>
+      </section>
+
+      {/* 5. Série histórica no final do dashboard */}
+      <section className="admin-card dashboard-section-card">
+        <div className="card-heading">
+          <div>
+            <h2>Série histórica{selectedSpecialty ? ` · ${selectedSpecialty}` : ""}</h2>
+            <span className="card-heading-sub">
+              Evolução de faturamento, resultado e volume nos últimos 6 meses
+            </span>
+          </div>
+        </div>
+        <HistoricalTimeSeriesChart
+          series={activeSeries}
+          selectedSpecialty={selectedSpecialty}
+          accentColor={activeAccentColor}
+        />
       </section>
     </>
   );
@@ -248,22 +428,48 @@ export function Dashboard() {
 
 export function Reports() {
   const { data: sourceData } = useSuspenseQuery(demoQuery());
+  const [selectedSpecialty, setSelectedSpecialty] = useState<string | null>(null);
   const { data, averageTicket } = resolveDashboardData(sourceData);
   const search = useSearch({ from: "/painel" });
   const navigate = useNavigate({ from: "/painel" });
-  const rows = data.finances.filter(
+
+  const dateFilteredFinances = data.finances.filter(
     (r) => (!search.start || r.date >= search.start) && (!search.end || r.date <= search.end),
   );
-  const filteredAppointments = data.appointments.filter(
+  const dateFilteredAppointments = data.appointments.filter(
     (a) => (!search.start || a.date >= search.start) && (!search.end || a.date <= search.end),
   );
-  const t = totals(rows);
-  const completedInPeriod = filteredAppointments.filter((a) => a.status === "Concluído").length;
+
+  const dateScopedData: DemoData = {
+    ...data,
+    finances: dateFilteredFinances,
+    appointments: dateFilteredAppointments,
+  };
+
+  const specialtySlices = buildSpecialtyDistribution(
+    dateFilteredAppointments,
+    data.services,
+    dateFilteredFinances,
+  );
+  const fullMonthKeys = buildMonthlySeries(dateFilteredFinances, dateFilteredAppointments).map(
+    (p) => p.monthKey,
+  );
+
+  const filtered = filterDataBySpecialty(dateScopedData, selectedSpecialty);
+  const t = totals(filtered.finances);
+  const completedInPeriod = filtered.appointments.filter((a) => a.status === "Concluído").length;
   const periodAverage =
     completedInPeriod > 0 ? Math.round((t.revenue / completedInPeriod) * 100) / 100 : averageTicket;
 
-  const monthlySeries = buildMonthlySeries(rows, filteredAppointments);
-  const specialtySlices = buildSpecialtyDistribution(filteredAppointments, data.services, rows);
+  const monthlySeries = buildMonthlySeries(filtered.finances, filtered.appointments, fullMonthKeys);
+  const specialtyBarSeries = buildMonthlySpecialtySeries(
+    dateFilteredAppointments,
+    data.services,
+    specialtySlices.map((s) => s.name),
+    fullMonthKeys,
+  );
+  const activeAccentColor =
+    specialtySlices.find((s) => s.name === selectedSpecialty)?.color ?? "#173D31";
 
   return (
     <>
@@ -273,7 +479,7 @@ export function Reports() {
             <span className="eyebrow-dot" /> INDICADORES
           </span>
           <h1>Relatórios</h1>
-          <p>Acompanhe a evolução financeira e o volume de atendimentos por período.</p>
+          <p>Acompanhe a evolução financeira e o volume de atendimentos por período e tipo.</p>
         </div>
       </div>
 
@@ -314,31 +520,57 @@ export function Reports() {
         </div>
       </div>
 
-      <section className="admin-card dashboard-section-card">
-        <div className="card-heading">
-          <h2>Série histórica financeira</h2>
-          <span>Resultado = Receitas − Despesas</span>
-        </div>
-        <HistoricalTimeSeriesChart series={monthlySeries} />
-      </section>
+      <SpecialtyFilterBar
+        slices={specialtySlices}
+        selectedSpecialty={selectedSpecialty}
+        onSelect={setSelectedSpecialty}
+      />
 
       <div className="dashboard-charts-grid">
         <section className="admin-card">
           <div className="card-heading">
-            <h2>Receitas × Despesas</h2>
-            <span>Gráfico de barras mensal</span>
+            <div>
+              <h2>Tipos de atendimento</h2>
+              <span className="card-heading-sub">Clique para filtrar os indicadores</span>
+            </div>
           </div>
-          <MonthlyBarChart series={monthlySeries} />
+          <SpecialtyPieChart
+            slices={specialtySlices}
+            selectedSpecialty={selectedSpecialty}
+            onSelectSpecialty={setSelectedSpecialty}
+          />
         </section>
 
         <section className="admin-card">
           <div className="card-heading">
-            <h2>Distribuição por especialidade</h2>
-            <span>Gráfico de pizza</span>
+            <div>
+              <h2>Desempenho mensal</h2>
+              <span className="card-heading-sub">Barras interativas por período</span>
+            </div>
           </div>
-          <SpecialtyPieChart slices={specialtySlices} />
+          <MonthlyBarChart
+            series={monthlySeries}
+            specialtySeries={specialtyBarSeries}
+            slices={specialtySlices}
+            selectedSpecialty={selectedSpecialty}
+            onSelectSpecialty={setSelectedSpecialty}
+          />
         </section>
       </div>
+
+      <section className="admin-card dashboard-section-card">
+        <div className="card-heading">
+          <div>
+            <h2>Série histórica financeira</h2>
+            <span className="card-heading-sub">Resultado = Receitas − Despesas</span>
+          </div>
+        </div>
+        <HistoricalTimeSeriesChart
+          series={monthlySeries}
+          selectedSpecialty={selectedSpecialty}
+          accentColor={activeAccentColor}
+        />
+      </section>
     </>
   );
 }

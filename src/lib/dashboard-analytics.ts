@@ -21,6 +21,13 @@ export interface MonthlyMetricPoint {
   averageTicket: number;
 }
 
+export interface MonthlySpecialtyBarPoint {
+  monthKey: string;
+  label: string;
+  total: number;
+  [specialty: string]: string | number;
+}
+
 export interface SpecialtySlice {
   name: string;
   count: number;
@@ -37,6 +44,17 @@ export interface ServedClientSummary {
   totalRevenue: number;
   averageTicket: number;
   lastDate: string;
+}
+
+export interface UnifiedAppointmentRow {
+  id: string;
+  clientName: string;
+  specialty: string;
+  date: string;
+  time: string;
+  amount: number;
+  status: string;
+  isUpcoming: boolean;
 }
 
 export interface ResolvedDashboardData {
@@ -71,6 +89,16 @@ function futureDateInCurrentMonth(referenceDate: string, daysAhead: number): str
   const m = String(target.getMonth() + 1).padStart(2, "0");
   const d = String(target.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+}
+
+function formatMonthLabel(monthKey: string): string {
+  const rawLabel = new Intl.DateTimeFormat("pt-BR", {
+    month: "short",
+    year: "2-digit",
+  })
+    .format(new Date(`${monthKey}-15T12:00:00`))
+    .replace(".", "");
+  return rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
 }
 
 const DEMO_SERVICES: DemoData["services"] = [
@@ -403,7 +431,7 @@ export function buildFictionalDashboardRecords(referenceDate = localDate()) {
     };
   });
 
-  // Two upcoming confirmed/pending appointments for the agenda preview
+  // Two upcoming appointments so Atendimentos shows both completed and scheduled sessions
   appointments.push(
     {
       id: "f3000000-0000-4000-8000-000000000101",
@@ -512,18 +540,48 @@ export function resolveDashboardData(
   };
 }
 
+export function filterDataBySpecialty(
+  data: DemoData,
+  specialty: string | null,
+): {
+  appointments: DemoData["appointments"];
+  finances: DemoData["finances"];
+} {
+  if (!specialty) {
+    return { appointments: data.appointments, finances: data.finances };
+  }
+
+  const serviceNameById = new Map(data.services.map((s) => [s.id, s.name]));
+  const appointments = data.appointments.filter((a) => {
+    const name = a.service_id
+      ? (serviceNameById.get(a.service_id) ?? "Atendimento clínico")
+      : "Bloqueio";
+    return name === specialty;
+  });
+
+  const finances = data.finances.filter(
+    (f) => f.type === "Receita" && f.category.trim() === specialty,
+  );
+
+  return { appointments, finances };
+}
+
 export function buildMonthlySeries(
   finances: DemoData["finances"],
   appointments: DemoData["appointments"],
+  allMonthKeys?: string[],
 ): MonthlyMetricPoint[] {
-  const monthKeys = Array.from(
-    new Set([
-      ...finances.map((f) => f.date.slice(0, 7)),
-      ...appointments.filter((a) => a.status === "Concluído").map((a) => a.date.slice(0, 7)),
-    ]),
-  )
-    .sort()
-    .slice(-6);
+  const monthKeys =
+    allMonthKeys && allMonthKeys.length > 0
+      ? allMonthKeys
+      : Array.from(
+          new Set([
+            ...finances.map((f) => f.date.slice(0, 7)),
+            ...appointments.filter((a) => a.status === "Concluído").map((a) => a.date.slice(0, 7)),
+          ]),
+        )
+          .sort()
+          .slice(-6);
 
   return monthKeys.map((monthKey) => {
     const monthFinances = finances.filter((f) => f.date.startsWith(monthKey));
@@ -532,24 +590,57 @@ export function buildMonthlySeries(
       (a) => a.date.startsWith(monthKey) && a.status === "Concluído",
     ).length;
 
-    const rawLabel = new Intl.DateTimeFormat("pt-BR", {
-      month: "short",
-      year: "2-digit",
-    })
-      .format(new Date(`${monthKey}-15T12:00:00`))
-      .replace(".", "");
-
-    const label = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
-
     return {
       monthKey,
-      label,
+      label: formatMonthLabel(monthKey),
       revenue: t.revenue,
       expense: t.expense,
       result: t.result,
       appointments: monthCompleted,
       averageTicket: monthCompleted > 0 ? Math.round((t.revenue / monthCompleted) * 100) / 100 : 0,
     };
+  });
+}
+
+export function buildMonthlySpecialtySeries(
+  appointments: DemoData["appointments"],
+  services: DemoData["services"],
+  specialtyNames: string[],
+  allMonthKeys?: string[],
+): MonthlySpecialtyBarPoint[] {
+  const completed = appointments.filter((a) => a.status === "Concluído");
+  const serviceNameById = new Map(services.map((s) => [s.id, s.name]));
+
+  const monthKeys =
+    allMonthKeys && allMonthKeys.length > 0
+      ? allMonthKeys
+      : Array.from(new Set(completed.map((a) => a.date.slice(0, 7))))
+          .sort()
+          .slice(-6);
+
+  return monthKeys.map((monthKey) => {
+    const point: MonthlySpecialtyBarPoint = {
+      monthKey,
+      label: formatMonthLabel(monthKey),
+      total: 0,
+    };
+
+    for (const name of specialtyNames) {
+      point[name] = 0;
+    }
+
+    for (const appt of completed) {
+      if (!appt.date.startsWith(monthKey)) continue;
+      const name = appt.service_id
+        ? (serviceNameById.get(appt.service_id) ?? "Atendimento clínico")
+        : "Atendimento clínico";
+      if (name in point) {
+        point[name] = Number(point[name]) + 1;
+        point.total += 1;
+      }
+    }
+
+    return point;
   });
 }
 
@@ -593,11 +684,61 @@ export function buildSpecialtyDistribution(
     }));
 }
 
+export function buildUnifiedAppointments(
+  data: DemoData,
+  specialtyFilter: string | null,
+  referenceDate = localDate(),
+): UnifiedAppointmentRow[] {
+  const serviceMap = new Map(data.services.map((s) => [s.id, s]));
+  const clientMap = new Map(data.clients.map((c) => [c.id, c]));
+
+  const revenueByDateClient = new Map<string, number>();
+  for (const f of data.finances) {
+    if (f.type !== "Receita") continue;
+    revenueByDateClient.set(`${f.date}|${f.description.toLowerCase()}`, Number(f.amount));
+  }
+
+  return data.appointments
+    .map((appt) => {
+      const client = appt.client_id ? clientMap.get(appt.client_id) : undefined;
+      const service = appt.service_id ? serviceMap.get(appt.service_id) : undefined;
+      const clientName = client?.name ?? "Horário bloqueado";
+      const specialty = service?.name ?? "Bloqueio";
+
+      let amount = service?.price || DEFAULT_SESSION_AVERAGE;
+      for (const [key, val] of revenueByDateClient.entries()) {
+        if (key.startsWith(`${appt.date}|`) && key.includes(clientName.toLowerCase())) {
+          amount = val;
+          break;
+        }
+      }
+
+      const isUpcoming =
+        appt.date >= referenceDate && ["Pendente", "Confirmado"].includes(appt.status);
+
+      return {
+        id: appt.id,
+        clientName,
+        specialty,
+        date: appt.date,
+        time: appt.time,
+        amount,
+        status: appt.status,
+        isUpcoming,
+      };
+    })
+    .filter((row) => (!specialtyFilter ? true : row.specialty === specialtyFilter))
+    .sort((a, b) => {
+      if (a.isUpcoming !== b.isUpcoming) return a.isUpcoming ? -1 : 1;
+      const dateCmp = b.date.localeCompare(a.date);
+      return dateCmp !== 0 ? dateCmp : b.time.localeCompare(a.time);
+    });
+}
+
 export function buildServedClientsSummary(data: DemoData): ServedClientSummary[] {
   const serviceMap = new Map(data.services.map((s) => [s.id, s]));
   const clientMap = new Map(data.clients.map((c) => [c.id, c]));
 
-  // Map revenues matched by client name in description when available
   const revenueByClientName = new Map<string, number>();
   for (const f of data.finances) {
     if (f.type !== "Receita") continue;
