@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { publicClient } from "@/lib/demo.server";
+import { adminDbClient } from "@/lib/demo.server";
 import { isPlaceholderPost, isPlaceholderService } from "@/lib/fonovox-filters";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const db = publicClient();
+        const db = await adminDbClient();
         const [posts, services] = await Promise.all([
           db
             .from("demo_posts")

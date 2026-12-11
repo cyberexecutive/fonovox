@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowLeft, CalendarDays, LogOut, ShieldAlert, ShieldCheck } from "lucide-react";
 import { getUserDisplayName, getUserInitials, useAuthSession } from "@/lib/auth";
 import { AuthPanel } from "./auth-panel";
@@ -16,6 +17,17 @@ export function AdminAuthGate({
   }) => ReactNode;
 }) {
   const { user, loading, isAuthenticated, isManager, signOut } = useAuthSession();
+  const queryClient = useQueryClient();
+  const syncedUserRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (isAuthenticated && isManager && user?.id && syncedUserRef.current !== user.id) {
+      syncedUserRef.current = user.id;
+      void queryClient.invalidateQueries({ queryKey: ["fonovox-demo"] });
+    } else if (!isAuthenticated) {
+      syncedUserRef.current = null;
+    }
+  }, [isAuthenticated, isManager, user?.id, queryClient]);
 
   if (loading) {
     return (

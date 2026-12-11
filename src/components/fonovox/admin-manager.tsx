@@ -16,10 +16,9 @@ import {
   X,
 } from "lucide-react";
 import { demoQuery } from "@/lib/demo-query";
-import { deleteDemo, saveDemo } from "@/lib/demo.functions";
+import { deleteDemo, saveDemo, uploadDemoImage } from "@/lib/demo.functions";
 import { dateLabel, localDate, money, statuses, totals, type DemoData } from "@/lib/demo";
 import { RichText } from "./content";
-import { supabase } from "@/integrations/supabase/client";
 
 type Entity = "clients" | "services" | "appointments" | "finances" | "posts" | "settings";
 type Values = Record<string, string | number | boolean | null>;
@@ -240,6 +239,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
   const qc = useQueryClient();
   const saveFn = useServerFn(saveDemo);
   const deleteFn = useServerFn(deleteDemo);
+  const uploadFn = useServerFn(uploadDemoImage);
 
   const save = useMutation({
     mutationFn: saveFn,
@@ -266,10 +266,20 @@ export function EntityManager({ entity }: { entity: Entity }) {
         !["image/png", "image/jpeg", "image/webp"].includes(file.type)
       )
         throw new Error("Use PNG, JPG ou WebP de até 5 MB.");
-      const path = `demonstracao/${crypto.randomUUID()}.${file.type.split("/")[1]}`;
-      const { error } = await supabase.storage.from("demo-images").upload(path, file);
-      if (error) throw new Error("Não foi possível enviar a imagem. Tente novamente.");
-      return `storage:${path}`;
+      const buffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      const base64 = btoa(binary);
+      const { path } = await uploadFn({
+        data: {
+          mimeType: file.type as "image/png" | "image/jpeg" | "image/webp",
+          base64,
+        },
+      });
+      return path;
     },
     onSuccess: (path) => setEditing((v) => (v ? { ...v, cover_url: path } : v)),
   });
